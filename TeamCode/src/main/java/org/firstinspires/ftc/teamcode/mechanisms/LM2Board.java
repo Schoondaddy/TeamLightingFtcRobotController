@@ -67,8 +67,8 @@ public class LM2Board implements ProgrammingBoard {
     private
     MotorWrapper blMotor;
     private MotorWrapper brMotor;
-    private DcMotorEx flywheelMotor1;
-    private DcMotorEx flywheelMotor2;
+    public DcMotorEx flywheelMotor1;
+    public DcMotorEx flywheelMotor2;
     private MotorWrapper[] motors;
     private MotorWrapper[] driveMotors;
     private Pose2D currentPose;
