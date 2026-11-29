@@ -31,17 +31,13 @@ import java.util.HashMap;
 
 public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
     /** Toggles Slow Mode */
-    private StateMachine<LM2Board, LM0TeleOp> intakePassthroughStateMachine;
-    public HashMap<IntakePassthrough, Class<? extends IntakePassthroughState>> IPStatesMap;
-    private double HACoeff = 11.497831009652558;
-    private double HAIntercept = 2488.6162215157005;
-    private double FWCoeff = 0.016474118416039418;
-    private double FWIntercept = 0.426383773573809;
+    private final double HACoeff = -0.010995647040635593;
+    private final double HAIntercept = 0.652653730722069;
+    private final double FWCoeff = 5.323612978852776;
+    private final double FWIntercept = 2149.755633056621;
     private boolean killSwitch;
-    /** The amount of time (nanoseconds) the touchpad needs to be held in order to flip the kill switch*/
+    /** The amount of time (seconds) the touchpad needs to be held in order to flip the kill switch*/
     private double killSwitchHoldTime;
-    /** The time stamp (nanoseconds) of when the touchpad began being pressed. -1.0 if touchpad is not currently being pressed*/
-    private double killSwitchPressedTime;
     /** The theoretical voltage the robot should have */
     private double nominalVoltage;
     /** The actual voltage the robot has */
@@ -51,8 +47,6 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
     private boolean fieldCentric;
     private boolean depollinatorDeployed;
     private boolean pedroBreak;
-    private boolean wasHolding = false;
-    private Pose lockedPose;
     public ElapsedTime matchTimer;
     private Pose targetPose;
     private double targetX;
@@ -60,6 +54,8 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
     private Pose currentPose;
     private Follower follower;
     private Pose aimPose;
+    private boolean shootingLock;
+    private ElapsedTime killSwitchTimer;
     @Override
     public void init(Telemetry telemetry, LM2Board board, LM0TeleOp opMode, Gamepad gamepad1, Gamepad gamepad2) {
         this.board = board;
@@ -68,19 +64,10 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
         this.gamepad2 = gamepad2;
         this.telemetry = telemetry;
 
-        IPStatesMap = new HashMap<>();
-        IPStatesMap.put(IntakePassthrough.INTAKE_PASSTHROUGH_IDLE, IntakePassthroughIdle.class);
-        IPStatesMap.put(IntakePassthrough.INTAKE_PASSTHROUGH_FORWARD, IntakePassthroughForward.class);
-        IPStatesMap.put(IntakePassthrough.INTAKE_PASSTHROUGH_REVERSE, IntakePassthroughReverse.class);
-        IPStatesMap.put(IntakePassthrough.INTAKE_FORWARD,  IntakeForward.class);
-        IPStatesMap.put(IntakePassthrough.INTAKE_REVERSE,  IntakeReverse.class);
 
-        intakePassthroughStateMachine = new StateMachine<>(opMode, telemetry, board, gamepad1, gamepad2, StateCategory.INTAKE_PASSTHROUGH);
-        intakePassthroughStateMachine.init(new IntakePassthroughIdle());
 
         killSwitch = false;
         killSwitchHoldTime = 3.0;
-        killSwitchPressedTime = -1.0;
         nominalVoltage = 12.0;
         currentVoltage = nominalVoltage;
         matchTimer = new ElapsedTime();
@@ -100,112 +87,119 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
         board.setFlywheelMotor1Vel(flywheelVelocity);
         board.setFlywheelMotor2Vel(flywheelVelocity);
         follower = opMode.follower;
+        killSwitchTimer = new ElapsedTime();
     }
 
     @Override
     public void loop() {
+        //kill switch
+        if (gamepad2.touchpadWasPressed()) {
+            killSwitchTimer.reset();
+        }
+        if (gamepad2.touchpad) {
+            gamepad2.rumbleBlips(3);
+            //telemetry.addData("Pressed time", killSwitchTimer);
+            if (killSwitchTimer.seconds() > killSwitchHoldTime) {
+                killSwitch = !killSwitch;
+                board.flipKillSwitch();
+                board.flipKillSwitch();
+                gamepad1.rumbleBlips(3);
+                gamepad2.rumbleBlips(3);
+            }
+        }
+        if (killSwitch) {
+            return;
+        }
+
         currentPose = follower.pose();
         currentVoltage = board.getCachedVoltage();
 
-        handleDrivetrain();
+        //dynamic flywheel speed
+        double dist = currentPose.distance(targetPose);
+        board.setAimServoPosition(dist * HACoeff + HAIntercept);
+        flywheelVelocity = dist * FWCoeff + FWIntercept;
+        flywheelVelocity = Math.round(flywheelVelocity / 20) * 20;
+        board.setFlywheelMotor1Vel(flywheelVelocity);
+        board.setFlywheelMotor2Vel(flywheelVelocity);
 
-        if (gamepad2.touchpad) { //Kill switch
-            gamepad2.rumbleBlips(3);
-            telemetry.addData("Pressed time", matchTimer.time() - killSwitchPressedTime);
-            if (killSwitchPressedTime == -1.0) {
-                killSwitchPressedTime = matchTimer.time();
-            } else if (matchTimer.time() - killSwitchPressedTime >= killSwitchHoldTime) {
-                board.flipKillSwitch();
-                killSwitch = !killSwitch;
-                if (killSwitch) {
-                    board.setFlywheelMotor1Vel(0.0) ;
-                    board.setFlywheelMotor2Vel(0.0);
-                } else {
-                    board.setFlywheelMotor1Vel(flywheelVelocity);
-                    board.setFlywheelMotor2Vel(flywheelVelocity);
-                }
-
-                gamepad1.rumbleBlips(3);
-                gamepad2.rumbleBlips(3);
-                killSwitchPressedTime = -1.0;
-            }
-
-        } else if (killSwitchPressedTime != -1.0){
-            killSwitchPressedTime = -1.0;
-        }
-        RobotState<LM2Board, LM0TeleOp> currentState = intakePassthroughStateMachine.getCurrentState();
-        Class<? extends IntakePassthroughState> intendedState = getIntendedIntakePassthroughState();
-        if (currentState.getClass() != intendedState) {
-            currentState.transitionState(intendedState);
+        //shooting lock toggle
+        if (shootingLock) {
+            lockedDCLogic();
+        } else {
+            defaultDCLogic();
         }
 
-        intakePassthroughStateMachine.loop();
 
         telemetry.addData("TPS: ", board.getFlywheelMotor1Vel());
-
-        if (!killSwitch) {
-            if (gamepad1.yWasPressed()) {
-                depollinatorDeployed = !depollinatorDeployed;
-                if (depollinatorDeployed) {
-                    board.deployDepollinator();
-                } else {
-                    board.retractDepollinator();
-                }
-            }
-
-            if (gamepad1.xWasPressed()) {
-                double angleToTarget = Math.atan2(targetY - currentPose.y(), targetX - currentPose.x());
-                aimPose = new Pose(currentPose.x(), currentPose.y(), angleToTarget);
-                board.retractBlocker();
-                pedroBreak = true;
-                double dist = aimPose.distance(targetPose);
-                board.setAimServoPosition(dist * HACoeff + HAIntercept);
-                flywheelVelocity = dist * FWCoeff + FWIntercept;
-                board.setFlywheelMotor1Vel(flywheelVelocity);
-                board.setFlywheelMotor2Vel(flywheelVelocity);
-            } else if (gamepad1.xWasReleased()) {
-                board.deployBlocker();
-                pedroBreak = false;
-            }
-        }
     }
+    private void lockedDCLogic() {
+        double actualFlywheel1Velocity = board.getFlywheelMotor1Vel();
+        double actualFlywheel2Velocity = board.getFlywheelMotor2Vel();
 
-    @NonNull
-    private Class<? extends IntakePassthroughState> getIntendedIntakePassthroughState() {
-        Class<? extends IntakePassthroughState> intendedState;
-        if (killSwitch) {
-            intendedState = IntakePassthroughIdle.class;
-        } else if (gamepad1.x || gamepad1.right_trigger > 0.1) {
-            intendedState = IntakePassthroughForward.class;
-        } else if (gamepad1.left_trigger > 0.1) {
-            intendedState = IntakeForward.class;
-        } else if (gamepad1.right_bumper) {
-            intendedState = IntakePassthroughReverse.class;
-        } else if (gamepad1.left_bumper) {
-            intendedState = IntakeReverse.class;
+        if (Math.abs(flywheelVelocity - actualFlywheel1Velocity) < 30 && Math.abs(flywheelVelocity - actualFlywheel2Velocity) < 30) {
+            telemetry.addData("Valid Shot", true);
         } else {
-            intendedState = IntakePassthroughIdle.class;
+            telemetry.addData("Valid Shot", false);
         }
-        return intendedState;
-    }
 
+        if (gamepad1.xWasPressed()) {
+            board.retractBlocker();
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughForward.class);
+
+        } else if (gamepad1.xWasReleased()) {
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughIdle.class);
+
+            board.deployBlocker();
+        }
+
+        //clean into regular list when possible
+        if (gamepad1.aWasPressed() || (Math.abs(gamepad1.left_stick_x) > 0.4) || (Math.abs(gamepad1.left_stick_y) > 0.4) || (Math.abs(gamepad1.right_stick_x) > 0.4) || (Math.abs(gamepad1.right_stick_y) > 0.4)) {
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughIdle.class);
+            shootingLock = !shootingLock;
+            follower.stop();
+        }
+    }
+    private void defaultDCLogic() {
+        handleDrivetrain();
+        handlePassthrough();
+        if (gamepad1.yWasPressed()) {
+            depollinatorDeployed = !depollinatorDeployed;
+            if (depollinatorDeployed) {
+                board.deployDepollinator();
+            } else {
+                board.retractDepollinator();
+            }
+        }
+        if (gamepad1.aWasPressed()) {
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughIdle.class);
+            shootingLock = true;
+
+            double angleToTarget = Math.atan2(targetY - currentPose.y(), targetX - currentPose.x());
+            aimPose = new Pose(currentPose.x(), currentPose.y(), angleToTarget);
+            follower.hold(aimPose);
+        }
+    }
+    private void handlePassthrough() {
+        if (gamepad1.right_trigger > 0.1 || gamepad1.x) {
+            //for x shooting and right trigger omni-intake
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughForward.class);
+        } else if (gamepad1.right_bumper) {
+            //for outtake
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughReverse.class);
+        } else if (gamepad1.left_trigger > 0.1) {
+            opMode.intakePassthroughStateMachine.transitionState(IntakeForward.class);
+        } else if (gamepad1.left_bumper) {
+            opMode.intakePassthroughStateMachine.transitionState(IntakeReverse.class);
+        } else {
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughIdle.class);
+        }
+    }
     /**
      * Helper method used to handle the drive train and its logic
      * <p>Applies a deadzone to input, quadratically scales input, compensates for voltage,
      * normalizes motors, and applies Slow Mode </p>
      */
     private void handleDrivetrain() {
-        opMode.follower.update();
-        if (pedroBreak) {
-            opMode.follower.hold(aimPose);
-            return;
-        } else {
-            if (wasHolding) {
-                opMode.follower.stop();
-            }
-        }
-        telemetry.addData("Follower mode: ", opMode.follower.mode());
-        
         double axial;
         double lateral;
         double yaw;
@@ -214,7 +208,8 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
         yaw = quadraticScale(applyDeadzone(gamepad1.right_stick_x, 0.05));
 
         if (fieldCentric) {
-            double theta = -board.getCurrentFTCPose().getHeading(AngleUnit.RADIANS);
+            double theta = -board.getCurrentFTCPose().getHeading(AngleUnit.RADIANS) + Math.PI;
+            theta = theta < 2*Math.PI ? theta : theta- 2 * Math.PI;
             double tempLateral = lateral * Math.cos(theta) - axial * Math.sin(theta);
             double tempAxial   = lateral * Math.sin(theta) + axial * Math.cos(theta);
 

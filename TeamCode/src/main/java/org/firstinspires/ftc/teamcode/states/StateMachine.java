@@ -72,6 +72,9 @@ public class StateMachine<B extends ProgrammingBoard, O extends OpMode> {
         }
     }
 
+    public void transitionState(Class<? extends RobotState<B, O>> stateClass) {
+        currentState.transitionState(stateClass);
+    }
     public RobotState<B, O> getCurrentState() {
         return currentState;
     }
