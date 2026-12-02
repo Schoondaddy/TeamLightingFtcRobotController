@@ -27,6 +27,7 @@ import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.LinkedList;
 import java.util.List;
 
 public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTunerTeleOp> {
@@ -34,7 +35,7 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
     private CSVWebServer server;
     private Pose targetPose;
     private ElapsedTime matchTimer;
-    public List<ShotData> shots = new ArrayList<>();
+    public LinkedList<ShotData> shots = new LinkedList<>();
     public int dataPoints = 0;
     private boolean driveStop;
     private boolean intakeStop;
@@ -150,7 +151,9 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         if (gamepad1.yWasPressed()) {
             hoodStop = !hoodStop;
         }
-
+        if (gamepad1.aWasPressed()) {
+            shots.removeLast();
+        }
         if (!driveStop) {
             handleDrivetrain();
         } else {
