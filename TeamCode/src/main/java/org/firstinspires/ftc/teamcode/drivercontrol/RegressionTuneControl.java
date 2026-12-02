@@ -152,7 +152,9 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
             hoodStop = !hoodStop;
         }
         if (gamepad1.aWasPressed()) {
-            shots.removeLast();
+            try {
+                shots.removeLast();
+            } finally {}
         }
         if (!driveStop) {
             handleDrivetrain();
