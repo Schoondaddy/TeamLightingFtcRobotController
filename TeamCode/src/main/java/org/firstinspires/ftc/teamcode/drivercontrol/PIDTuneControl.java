@@ -27,6 +27,7 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
     private ElapsedTime matchTimer;
     ArrayList<Double> xList = new ArrayList<>();
     ArrayList<Double> yList = new ArrayList<>();
+    private boolean flywheelStop;
     private double p;
     private double i;
     private double d;
@@ -50,6 +51,7 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
     private static final double WINDOW_SECONDS = 5.0;
 
     public void init(Telemetry telemetry, LM2Board board, PIDTuneTeleOp opMode, Gamepad gamepad1, Gamepad gamepad2) {
+        flywheelStop = false;
         this.board = board;
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
@@ -88,7 +90,7 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
 
     @Override
     public void loop() {
-        
+
         double actualFlywheelVel = ( board.getFlywheelMotor1Vel() + board.getFlywheelMotor2Vel() )/ 2;
         double now = matchTimer.seconds();
         // Use Math.abs(flywheelVel - actualFlywheelVel) if you don't want +/- errors to cancel out
@@ -138,7 +140,13 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
         }
         board.flywheelMotor1.setVelocityPIDFCoefficients(p,i,d,f);
         board.flywheelMotor2.setVelocityPIDFCoefficients(p,i,d,f);
-        flywheelVel = handleFWheel();
+
+        if (gamepad1.right_bumper) {
+            flywheelStop = !flywheelStop;
+        }
+        if (!flywheelStop) {
+            flywheelVel = handleFWheel();
+        }
         hoodAngle = handleHood();
 
         if (gamepad1.rightTriggerWasPressed()) {
