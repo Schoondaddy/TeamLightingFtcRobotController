@@ -62,7 +62,7 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
         this.FWStop = false;
         this.hoodStop = false;
 
-        flywheelVel = 2500.0;
+        flywheelVel = 2300.0;
         hoodAngle = 0.5;
     }
 
@@ -82,15 +82,13 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
         matchTimer = new ElapsedTime();
         errorWindow.clear();
         errorSum = 0.0;
-        p = 8;
+        p = 3.4;
         i = 0;
-        d = 0.2;
-        f =  13.0;
+        d = 0;
+        f = 12.4;
     }
 
-    @Override
-    public void loop() {
-
+    @Override public void loop() {
         double actualFlywheelVel = ( board.getFlywheelMotor1Vel() + board.getFlywheelMotor2Vel() )/ 2;
         double now = matchTimer.seconds();
         // Use Math.abs(flywheelVel - actualFlywheelVel) if you don't want +/- errors to cancel out
@@ -109,7 +107,7 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
         if(gamepad1.leftTriggerWasPressed()) {
             board.cacheIntakeMotorPower(0.75);
             board.cachePassthroughMotorPower(0.75);
-        } else if (gamepad1.rightTriggerWasPressed()) {
+        } else if (gamepad1.leftTriggerWasReleased()) {
             board.cacheIntakeMotorPower(0.0);
             board.cachePassthroughMotorPower(0.0);
         }
@@ -121,10 +119,10 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
             p-= .05;
         }
         if (gamepad1.dpad_right) {
-            i += .001;
+            //i += .001;
         }
         if (gamepad1.dpad_left) {
-            i -= .001;
+            //i -= .001;
         }
         if (gamepad1.y) {
             d += .005;
@@ -141,18 +139,26 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
         board.flywheelMotor1.setVelocityPIDFCoefficients(p,i,d,f);
         board.flywheelMotor2.setVelocityPIDFCoefficients(p,i,d,f);
 
-        if (gamepad1.right_bumper) {
+        if (gamepad1.rightBumperWasPressed()) {
             flywheelStop = !flywheelStop;
+            board.setFlywheelMotor1Vel(flywheelVel);
+            board.setFlywheelMotor2Vel(flywheelVel);
         }
         if (!flywheelStop) {
             flywheelVel = handleFWheel();
+        } else {
+            board.setFlywheelMotor1Vel(1000);
+            board.setFlywheelMotor2Vel(1000);
         }
+
         hoodAngle = handleHood();
 
         if (gamepad1.rightTriggerWasPressed()) {
             board.retractBlocker();
+            board.cachePassthroughMotorPower(0.75);
         } else if (gamepad1.rightTriggerWasReleased()) {
             board.deployBlocker();
+            board.cachePassthroughMotorPower(0);
         }
         telemetry.addData("Hood Angle", hoodAngle);
         telemetry.addData("Target FW speed", flywheelVel);
@@ -167,7 +173,7 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
     public double handleFWheel() {
         double increment = 6;
         if (Math.abs(gamepad1.left_stick_y) > .1) {
-            flywheelVel += increment *gamepad1.left_stick_y;
+            flywheelVel += increment * gamepad1.left_stick_y;
             board.setFlywheelMotor1Vel(flywheelVel);
             board.setFlywheelMotor2Vel(flywheelVel);
         }
