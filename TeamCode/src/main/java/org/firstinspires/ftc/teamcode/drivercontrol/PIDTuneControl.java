@@ -4,6 +4,7 @@ import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.applyDea
 import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.multiAbsMax;
 import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.quadraticScale;
 
+import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -16,11 +17,13 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.mechanisms.LM2Board;
 import org.firstinspires.ftc.teamcode.opmodes.teleop.PIDTuneTeleOp;
 import org.firstinspires.ftc.teamcode.opmodes.teleop.TuneTeleOp;
+import org.firstinspires.ftc.teamcode.utils.LiveGraphServer;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 
 public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
+    LiveGraphServer graph;
     private ElapsedTime matchTimer;
     ArrayList<Double> xList = new ArrayList<>();
     ArrayList<Double> yList = new ArrayList<>();
@@ -63,6 +66,13 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
 
     @Override
     public void start () {
+        graph = new LiveGraphServer(8085);
+        try {
+            graph.start();
+        } catch (IOException e) {
+            telemetry.addData("Graph server failed", e.getMessage());
+            telemetry.update();
+        }
         board.setFlywheelMotor1Vel(flywheelVel);
         board.setFlywheelMotor2Vel(flywheelVel);
         board.setAimServoPosition(hoodAngle);
@@ -78,6 +88,7 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
 
     @Override
     public void loop() {
+        
         double actualFlywheelVel = ( board.getFlywheelMotor1Vel() + board.getFlywheelMotor2Vel() )/ 2;
         double now = matchTimer.seconds();
         // Use Math.abs(flywheelVel - actualFlywheelVel) if you don't want +/- errors to cancel out
@@ -140,6 +151,9 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
         telemetry.addData("Actual FW speed: ", board.getFlywheelMotor1Vel());
         telemetry.addData("Past 5 second FW Inaccuracy", aveError);
         telemetry.addData("PID coeffs: ", board.flywheelMotor1.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER).toString());
+        double currError = actualFlywheelVel - flywheelVel;
+        graph.put("objective_error", currError);
+        graph.put("percent_error", currError / flywheelVel);
     }
 
     public double handleFWheel() {
@@ -163,5 +177,9 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
             }
         }
         return hoodAngle;
+    }
+
+    public void stop() {
+        graph.stop();
     }
 }

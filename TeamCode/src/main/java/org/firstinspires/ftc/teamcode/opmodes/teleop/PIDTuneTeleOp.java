@@ -18,7 +18,7 @@ public class PIDTuneTeleOp extends OpMode {
     /** The hardware the TeleOp uses */
     LM2Board board;
     /** The driver control logic fed the programming board */
-    DriverControl<LM2Board, PIDTuneTeleOp> driverControl;
+    PIDTuneControl driverControl;
     /** The time that has elapsed during the match */
     public ElapsedTime matchTimer;
     public double deadLine;
@@ -60,5 +60,9 @@ public class PIDTuneTeleOp extends OpMode {
         telemetry.addData("X", pedroPose.x());
         telemetry.addData("Y", pedroPose.y());
     }
-
+    
+    @Override
+    public void stop() {
+        driverControl.stop();
+    }
 }
