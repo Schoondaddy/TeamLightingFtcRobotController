@@ -28,30 +28,33 @@ public class RegressionTunerTeleOp extends OpMode {
      */
     RegressionTuneControl driverControl;
     public Follower follower;
-    public Pose targetPose = new Pose(0, 12);
+    public Pose targetPose = new Pose(58, 86.5);
 
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(new Pose(0,0,90));
+        follower.setPose(new Pose(8.8, 132.7,270));
+
         board = new LM2Board();
         board.init(hardwareMap);
         //this is just bare-bones driver control, so no states needed.
         driverControl = new RegressionTuneControl();
         driverControl.init(telemetry, board, this, gamepad1, gamepad2);
-        driverControl.start();
+        follower.update();
+        telemetry.addData("Initial X: ", follower.pose().x());
+        telemetry.addData("Initial Y: ", follower.pose().y());
     }
     @Override
     public void start() {
-        driverControl.start();
+        //driverControl.start();
     }
     @Override
     public void loop() {
-        board.readLoop();
-        driverControl.loop();
+        //board.readLoop();
+        //driverControl.loop();
 
-        board.writeLoop();
-        follower.update();
+        //board.writeLoop();
+        //follower.update();
 
         Pose pedroPose = follower.pose();
         telemetry.addData("X", pedroPose.x());

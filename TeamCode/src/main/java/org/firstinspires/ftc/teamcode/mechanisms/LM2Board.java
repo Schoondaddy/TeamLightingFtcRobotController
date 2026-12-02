@@ -73,8 +73,11 @@ public class LM2Board implements ProgrammingBoard {
     private MotorWrapper[] driveMotors;
     private Pose2D currentPose;
     private GoBildaPinpointDriver odoPod;
+    //Servo indicatorLight;
 
     @Override public void init(HardwareMap hwMap) {
+        //indicatorLight = hwMap.get(Servo.class, "indicator_light");
+        //indicatorLight.setPosition(0.0);
         voltageSensor = hwMap.get(VoltageSensor.class, "Control Hub");
         voltageTimer = new ElapsedTime();
 
@@ -123,7 +126,6 @@ public class LM2Board implements ProgrammingBoard {
         if (voltageTimer.seconds() > 0.05) {
             cachedVoltage = voltageSensor.getVoltage();
         }
-        currentPose = odoPod.getPosition();
     }
     @Override
     public void writeLoop() {

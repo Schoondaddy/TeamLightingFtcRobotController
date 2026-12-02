@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
+import org.firstinspires.ftc.teamcode.drivercontrol.DriverControl;
 import org.firstinspires.ftc.teamcode.mechanisms.LM2Board;
 import org.firstinspires.ftc.teamcode.opmodes.teleop.RegressionTunerTeleOp;
 import org.firstinspires.ftc.teamcode.utils.CSVWebServer;
@@ -50,6 +51,7 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
 
     private ElapsedTime uploadTimer;
     private boolean serverActive;
+    private ShotData recentShot = new ShotData(-1.0, -1.0, -1.0);
     private static class ErrorSample {
         final double time;
         final double error;
@@ -113,7 +115,7 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         errorSum += currentError;
 
         while (!errorWindow.isEmpty() && (now - errorWindow.peekFirst().time > WINDOW_SECONDS)) {
-            errorSum -= errorWindow.removeFirst().error;
+                errorSum -= errorWindow.removeFirst().error;
         }
 
         double aveError = errorWindow.isEmpty() ? 0.0 : errorSum / errorWindow.size();
@@ -154,20 +156,23 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         if (gamepad1.aWasPressed()) {
             try {
                 shots.removeLast();
-            } finally {}
+            } catch (Exception e) {
+                telemetry.addData("Error", e);
+            }
         }
         if (!driveStop) {
             handleDrivetrain();
+            if (!intakeStop) {
+                board.cacheIntakeMotorPower(0.65);
+                board.cachePassthroughMotorPower(0.65);
+            } else {
+                board.cacheIntakeMotorPower(0.0);
+                board.cachePassthroughMotorPower(0.0);
+            }
         } else {
             board.setDriveKillSwitch(true);
         }
-        if (!intakeStop) {
-            board.cacheIntakeMotorPower(0.75);
-            board.cachePassthroughMotorPower(0.75);
-        } else {
-            board.cacheIntakeMotorPower(0.0);
-            board.cachePassthroughMotorPower(0.0);
-        }
+
 
         flywheelVel = handleFWheel();
         if (!hoodStop) {
@@ -176,13 +181,17 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
 
         if (gamepad1.rightTriggerWasPressed()) {
             board.retractBlocker();
+            board.cachePassthroughMotorPower(0.65);
         } else if (gamepad1.rightTriggerWasReleased()) {
+            recentShot = new ShotData(hoodAngle,actualFlywheelVel,distance);
             board.deployBlocker();
+            board.cachePassthroughMotorPower(0);
         }
+
         boolean xPressed = gamepad1.xWasPressed();
         if (driveStop && xPressed) {
             //logs the TARGET flywheel speed, not the actual speed
-            shots.add(new ShotData(hoodAngle, flywheelVel, distance));
+            shots.add(recentShot);
             dataPoints++;
         }
 
