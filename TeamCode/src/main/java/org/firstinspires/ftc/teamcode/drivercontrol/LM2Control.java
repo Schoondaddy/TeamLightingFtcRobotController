@@ -31,10 +31,10 @@ import java.util.HashMap;
 
 public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
     /** Toggles Slow Mode */
-    private final double HACoeff = -0.010995647040635593;
-    private final double HAIntercept = 0.652653730722069;
-    private final double FWCoeff = 5.323612978852776;
-    private final double FWIntercept = 2149.755633056621;
+    private final double HACoeff = 0.0016048838245685203;
+    private final double HAIntercept = 0.30236854762302606;
+    private final double FWCoeff = 5.748051104485917;
+    private final double FWIntercept = 2019.7098889481729 ;
     private boolean killSwitch;
     /** The amount of time (seconds) the touchpad needs to be held in order to flip the kill switch*/
     private double killSwitchHoldTime;
