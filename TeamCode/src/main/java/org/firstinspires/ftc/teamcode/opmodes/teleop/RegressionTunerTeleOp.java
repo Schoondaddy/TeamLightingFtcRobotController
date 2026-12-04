@@ -33,7 +33,7 @@ public class RegressionTunerTeleOp extends OpMode {
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(new Pose(8.8, 132.7,270));
+        follower.setPose(new Pose(8.8, 132.7,Math.PI * 3/2));
 
         board = new LM2Board();
         board.init(hardwareMap);
@@ -46,15 +46,15 @@ public class RegressionTunerTeleOp extends OpMode {
     }
     @Override
     public void start() {
-        //driverControl.start();
+        driverControl.start();
     }
     @Override
     public void loop() {
-        //board.readLoop();
-        //driverControl.loop();
+        board.readLoop();
+        driverControl.loop();
 
-        //board.writeLoop();
-        //follower.update();
+        board.writeLoop();
+        follower.update();
 
         Pose pedroPose = follower.pose();
         telemetry.addData("X", pedroPose.x());

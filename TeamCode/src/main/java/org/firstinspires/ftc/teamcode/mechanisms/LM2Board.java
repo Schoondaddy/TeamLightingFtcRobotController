@@ -114,11 +114,10 @@ public class LM2Board implements ProgrammingBoard {
         flywheelMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
         flywheelMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheelMotor2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheelMotor1.setVelocityPIDFCoefficients(3.4, 0.0, 0.5, 12.4);
-        flywheelMotor2.setVelocityPIDFCoefficients(3.4, 0.0, 0.5, 12.4);
+        flywheelMotor1.setVelocityPIDFCoefficients(25, 0.0, 0.5, 12.2);
+        flywheelMotor2.setVelocityPIDFCoefficients(25, 0.0, 0.5, 12.2);
 
         odoPod = hwMap.get(GoBildaPinpointDriver.class, "odo_pod");
-        odoPod.resetPosAndIMU();
     }
 
     @Override
@@ -192,6 +191,9 @@ public class LM2Board implements ProgrammingBoard {
         blockerServo.setPosition(0.0);
     }
     public Pose2D getCurrentFTCPose() {return currentPose; }
+    public void setOdoPos(Pose2D pos) {
+        odoPod.setPosition(pos);
+    }
     public Pose getCurrentPedroPose() {
         double x = currentPose.getX(DistanceUnit.INCH);
         double y = currentPose.getY(DistanceUnit.INCH);
