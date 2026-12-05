@@ -111,9 +111,11 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
 
         //dynamic flywheel speed
         double dist = currentPose.distance(targetPose);
-        board.setAimServoPosition(dist * HACoeff + HAIntercept);
-        flywheelVelocity = dist * FWCoeff + FWIntercept;
+
+        board.setAimServoPosition(0.456424/(1+Math.exp(-(-0.368842 * dist + 20.98594))));
+        flywheelVelocity = 0.265384 * Math.pow(dist, 2) - 16.07135 * dist + 2371.30367;
         flywheelVelocity = Math.round(flywheelVelocity / 20) * 20;
+        telemetry.addData("Target FW velocity:", flywheelVelocity);
         board.setFlywheelMotor1Vel(flywheelVelocity);
         board.setFlywheelMotor2Vel(flywheelVelocity);
 
