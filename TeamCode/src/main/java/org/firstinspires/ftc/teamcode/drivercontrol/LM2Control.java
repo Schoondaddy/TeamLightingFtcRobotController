@@ -4,8 +4,6 @@ import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.applyDea
 import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.multiAbsMax;
 import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.quadraticScale;
 
-import androidx.annotation.NonNull;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -14,22 +12,17 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.mechanisms.LM2Board;
-import org.firstinspires.ftc.teamcode.opmodes.teleop.LM0TeleOp;
-import org.firstinspires.ftc.teamcode.states.RobotState;
-import org.firstinspires.ftc.teamcode.states.StateCategory;
-import org.firstinspires.ftc.teamcode.states.StateMachine;
+import org.firstinspires.ftc.teamcode.opmodes.teleop.LM2TeleOp;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakeForward;
-import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthrough;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughForward;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughIdle;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughReverse;
-import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughState;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakeReverse;
 
 import java.util.HashMap;
 
 
-public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
+public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
     /** Toggles Slow Mode */
     private final double HACoeff = 0.0016048838245685203;
     private final double HAIntercept = 0.30236854762302606;
@@ -48,34 +41,28 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
     private boolean depollinatorDeployed;
     private boolean pedroBreak;
     public ElapsedTime matchTimer;
+    private Pose[] aimPoints;
     private Pose targetPose;
-    private double targetX;
-    private double targetY;
     private Pose currentPose;
     private Follower follower;
-    private Pose aimPose;
     private boolean shootingLock;
     private ElapsedTime killSwitchTimer;
     @Override
-    public void init(Telemetry telemetry, LM2Board board, LM0TeleOp opMode, Gamepad gamepad1, Gamepad gamepad2) {
+    public void init(Telemetry telemetry, LM2Board board, LM2TeleOp opMode, Gamepad gamepad1, Gamepad gamepad2) {
         this.board = board;
         this.opMode = opMode;
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
         this.telemetry = telemetry;
 
-
-
         killSwitch = false;
         killSwitchHoldTime = 3.0;
         nominalVoltage = 12.0;
         currentVoltage = nominalVoltage;
         matchTimer = new ElapsedTime();
-        flywheelVelocity = 2500.0;
+        flywheelVelocity = 2300.0;
         fieldCentric = true;
-        targetPose = opMode.blueHivePose;
-        targetX = targetPose.x();
-        targetY = targetPose.y();
+        aimPoints = new Pose[]{new Pose(58, 86.5), new Pose(58, 53.5)};
     }
 
     @Override
@@ -92,16 +79,27 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
 
     @Override
     public void loop() {
+        currentPose = follower.pose();
+        currentVoltage = board.getCachedVoltage();
+        if (currentPose.y() > 70.0) {
+            targetPose = aimPoints[0];
+        } else {
+            targetPose = aimPoints[1];
+        }
+
+        telemetry.addData("X: ", targetPose.x());
+        telemetry.addData("Y: ", targetPose.y());
+
+
+
         //kill switch
         if (gamepad2.touchpadWasPressed()) {
             killSwitchTimer.reset();
         }
         if (gamepad2.touchpad) {
             gamepad2.rumbleBlips(3);
-            //telemetry.addData("Pressed time", killSwitchTimer);
             if (killSwitchTimer.seconds() > killSwitchHoldTime) {
                 killSwitch = !killSwitch;
-                board.flipKillSwitch();
                 board.flipKillSwitch();
                 gamepad1.rumbleBlips(3);
                 gamepad2.rumbleBlips(3);
@@ -110,9 +108,6 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
         if (killSwitch) {
             return;
         }
-
-        currentPose = follower.pose();
-        currentVoltage = board.getCachedVoltage();
 
         //dynamic flywheel speed
         double dist = currentPose.distance(targetPose);
@@ -145,7 +140,6 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
         if (gamepad1.xWasPressed()) {
             board.retractBlocker();
             opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughForward.class);
-
         } else if (gamepad1.xWasReleased()) {
             opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughIdle.class);
 
@@ -162,7 +156,7 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
     private void defaultDCLogic() {
         handleDrivetrain();
         handlePassthrough();
-        if (gamepad1.yWasPressed()) {
+        if (false) {
             depollinatorDeployed = !depollinatorDeployed;
             if (depollinatorDeployed) {
                 board.deployDepollinator();
@@ -174,9 +168,8 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
             opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughIdle.class);
             shootingLock = true;
 
-            double angleToTarget = Math.atan2(targetY - currentPose.y(), targetX - currentPose.x());
-            aimPose = new Pose(currentPose.x(), currentPose.y(), angleToTarget);
-            follower.hold(aimPose);
+            double angleToTarget = Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x());
+            follower.hold(new Pose(currentPose.x(), currentPose.y(), angleToTarget));
         }
     }
     private void handlePassthrough() {
@@ -208,14 +201,12 @@ public class LM2Control extends DriverControl<LM2Board, LM0TeleOp> {
         yaw = quadraticScale(applyDeadzone(gamepad1.right_stick_x, 0.05));
 
         if (fieldCentric) {
-            double theta = -board.getCurrentFTCPose().getHeading(AngleUnit.RADIANS) + Math.PI;
-            theta = theta < 2*Math.PI ? theta : theta- 2 * Math.PI;
+            double theta = -follower.pose().heading() + Math.PI/2;
             double tempLateral = lateral * Math.cos(theta) - axial * Math.sin(theta);
             double tempAxial   = lateral * Math.sin(theta) + axial * Math.cos(theta);
 
             lateral = tempLateral;
             axial = tempAxial;
-
         }
 
         currentVoltage = board.getCachedVoltage();

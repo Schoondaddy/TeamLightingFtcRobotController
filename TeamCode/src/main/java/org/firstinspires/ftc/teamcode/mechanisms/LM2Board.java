@@ -60,16 +60,14 @@ public class LM2Board implements ProgrammingBoard {
     private Servo aimServo;
     private Servo depollinatorServo;
     private Servo blockerServo;
-    private MotorWrapper intakeMotor;
-    private MotorWrapper passthroughMotor;
+    private LerpMotor intakeMotor;
+    private LerpMotor passthroughMotor;
     private MotorWrapper flMotor;
     private MotorWrapper frMotor;
-    private
-    MotorWrapper blMotor;
+    private MotorWrapper blMotor;
     private MotorWrapper brMotor;
     public DcMotorEx flywheelMotor1;
     public DcMotorEx flywheelMotor2;
-    private MotorWrapper[] motors;
     private MotorWrapper[] driveMotors;
     private Pose2D currentPose;
     private GoBildaPinpointDriver odoPod;
@@ -87,24 +85,25 @@ public class LM2Board implements ProgrammingBoard {
         depollinatorServo.scaleRange(0,0.69);
         blockerServo = hwMap.get(Servo.class, "blocker_servo");
         blockerServo.scaleRange(0.55,0.8);
-        intakeMotor = new MotorWrapper(hwMap.get(DcMotor.class, "intake_motor"));
-        passthroughMotor = new MotorWrapper(hwMap.get(DcMotor.class, "passthrough_motor"));
+
+        intakeMotor = new LerpMotor(hwMap.get(DcMotor.class, "intake_motor"), 0.4, 0.1);
+        passthroughMotor = new LerpMotor(hwMap.get(DcMotor.class, "passthrough_motor"), 0.4, 0.1);
+        intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        passthroughMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        passthroughMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         flMotor = new MotorWrapper(hwMap.get(DcMotor.class, "fl_motor"));
         frMotor = new MotorWrapper(hwMap.get(DcMotor.class, "fr_motor"));
         blMotor = new MotorWrapper(hwMap.get(DcMotor.class, "bl_motor"));
         brMotor = new MotorWrapper(hwMap.get(DcMotor.class, "br_motor"));
-
-        motors = new MotorWrapper[] {intakeMotor, passthroughMotor, flMotor, frMotor, blMotor, brMotor};
-        driveMotors = new MotorWrapper[] {flMotor, frMotor, blMotor, brMotor};
-        passthroughMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         flMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         frMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         blMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         brMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        for (MotorWrapper motor : motors) {
+        driveMotors = new MotorWrapper[] {flMotor, frMotor, blMotor, brMotor};
+        for (MotorWrapper motor : driveMotors) {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
@@ -128,9 +127,12 @@ public class LM2Board implements ProgrammingBoard {
     }
     @Override
     public void writeLoop() {
-        for (MotorWrapper motor : motors) {
+        for (MotorWrapper motor : driveMotors) {
             motor.write();
         }
+
+        intakeMotor.loop();
+        passthroughMotor.loop();
     }
     public double getCachedVoltage() {
         return cachedVoltage;
@@ -149,16 +151,16 @@ public class LM2Board implements ProgrammingBoard {
         brMotor.cachePower(power);
     }
     public void cacheIntakeMotorPower(double power) {
-        intakeMotor.cachePower(power);
+        intakeMotor.setTargetPower(power);
     }
     public void cachePassthroughMotorPower(double power) {
-        passthroughMotor.cachePower(power);
+        passthroughMotor.setTargetPower(power);
     }
     public double getIntakeMotorPower() {
-        return intakeMotor.getCachedPower();
+        return intakeMotor.getTargetPower();
     }
     public double getPassthroughMotorPower() {
-        return passthroughMotor.getCachedPower();
+        return passthroughMotor.getTargetPower();
     }
     public void setFlywheelMotor1Vel(double velocity) {
         flywheelMotor1.setVelocity(velocity);
@@ -207,11 +209,6 @@ public class LM2Board implements ProgrammingBoard {
         return convertedPose;
     }
     public void flipKillSwitch() {
-        for (MotorWrapper motor : motors) {
-            motor.killSwitch = !motor.killSwitch;
-        }
-    }
-    public void flipDriveKillSwitch() {
         for (MotorWrapper motor : driveMotors) {
             motor.killSwitch = !motor.killSwitch;
         }
