@@ -48,6 +48,7 @@ public class LM2TeleOp extends OpMode {
 
     @Override
     public void loop() {
+        telemetry.addData("Hi?", 12.872);
         follower.update();
         if (matchTimer.seconds() > deadLine) {
             deadLine = (int) (Math.random() * 3) + 0.5;
