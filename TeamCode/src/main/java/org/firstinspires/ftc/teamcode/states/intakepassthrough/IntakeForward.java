@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.states.intakepassthrough;
 /** Intake state for intake and passthrough*/
 public class IntakeForward extends IntakePassthroughState {
     public IntakeForward() {
-        super(0.75, 0.0, 0.4, 0.10);
+        super(0.75, 0.0);
     }
 
     @Override

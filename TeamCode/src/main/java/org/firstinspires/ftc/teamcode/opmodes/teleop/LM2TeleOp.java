@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
-import android.media.MediaPlayer;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.ftccommon.SoundPlayer;
@@ -18,19 +16,18 @@ import org.firstinspires.ftc.teamcode.states.StateMachine;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughIdle;
 
 @TeleOp
-public class LM0TeleOp extends OpMode {
+public class LM2TeleOp extends OpMode {
     /** The hardware the TeleOp uses */
     LM2Board board;
     /** The driver control logic fed the programming board */
-    DriverControl<LM2Board, LM0TeleOp> dc;
-    public StateMachine<LM2Board, LM0TeleOp> intakePassthroughStateMachine;
+    DriverControl<LM2Board, LM2TeleOp> dc;
+    public StateMachine<LM2Board, LM2TeleOp> intakePassthroughStateMachine;
 
     /** The time that has elapsed during the match */
     public ElapsedTime matchTimer;
     public Follower follower;
     public double deadLine = 1.5;
-    private Pose startPose = new Pose(0, 0, 90);
-    public Pose blueHivePose = new Pose(0, 10);
+    private Pose startPose = new Pose(8.8, 132.7,Math.PI * 3/2);
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
@@ -66,6 +63,7 @@ public class LM0TeleOp extends OpMode {
         Pose pedroPose = follower.pose();
         telemetry.addData("X", pedroPose.x());
         telemetry.addData("Y", pedroPose.y());
+        telemetry.addData("Heading", Math.toDegrees(pedroPose.heading()));
     }
 
 }
