@@ -173,15 +173,18 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
             board.setDriveKillSwitch(true);
         }
 
+        if (gamepad1.right_trigger_pressed){
+            board.cachePassthroughMotorPower(0.75);
+        }
 
-        flywheelVel = handleFWheel();
+            flywheelVel = handleFWheel();
         if (!hoodStop) {
             hoodAngle = handleHood();
         }
 
+
         if (gamepad1.rightTriggerWasPressed()) {
             board.retractBlocker();
-            board.cachePassthroughMotorPower(0.75);
         } else if (gamepad1.rightTriggerWasReleased()) {
             recentShot = new ShotData(hoodAngle,actualFlywheelVel,distance);
             board.deployBlocker();
