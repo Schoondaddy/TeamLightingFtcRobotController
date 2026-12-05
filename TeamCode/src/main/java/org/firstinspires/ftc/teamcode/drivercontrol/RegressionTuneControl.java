@@ -40,7 +40,6 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
     public int dataPoints = 0;
     private boolean driveStop;
     private boolean intakeStop;
-
     private boolean hoodStop;
     private double flywheelVel;
     private double hoodAngle;
