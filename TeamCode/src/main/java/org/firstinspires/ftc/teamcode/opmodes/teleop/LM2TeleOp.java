@@ -26,7 +26,6 @@ public class LM2TeleOp extends OpMode {
     /** The time that has elapsed during the match */
     public ElapsedTime matchTimer;
     public Follower follower;
-    public double deadLine = 1.5;
     private Pose startPose = new Pose(8.8, 132.7,Math.PI * 3/2);
     @Override
     public void init() {
@@ -48,15 +47,7 @@ public class LM2TeleOp extends OpMode {
 
     @Override
     public void loop() {
-        telemetry.addData("Hi?", 12.872);
         follower.update();
-        if (matchTimer.seconds() > deadLine) {
-            deadLine = (int) (Math.random() * 3) + 0.5;
-            int soundID = hardwareMap.appContext.getResources().getIdentifier("slimebeck", "raw", hardwareMap.appContext.getPackageName());
-            if (soundID != 0) {
-                SoundPlayer.getInstance().startPlaying(hardwareMap.appContext, soundID);
-            }
-        }
         board.readLoop();
         dc.loop();
         intakePassthroughStateMachine.loop();

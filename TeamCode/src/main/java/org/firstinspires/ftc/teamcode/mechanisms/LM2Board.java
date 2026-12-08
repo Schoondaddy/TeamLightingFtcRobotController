@@ -69,7 +69,6 @@ public class LM2Board implements ProgrammingBoard {
     public DcMotorEx flywheelMotor1;
     public DcMotorEx flywheelMotor2;
     private MotorWrapper[] driveMotors;
-    private Pose2D currentPose;
     private GoBildaPinpointDriver odoPod;
     //Servo indicatorLight;
 
@@ -156,6 +155,12 @@ public class LM2Board implements ProgrammingBoard {
     public void cachePassthroughMotorPower(double power) {
         passthroughMotor.setTargetPower(power);
     }
+    public void setIntakeMotorPower(double power) {
+        intakeMotor.setCurrentPower(power);
+    }
+    public void setPassthroughMotorPower(double power) {
+        passthroughMotor.setCurrentPower(power);
+    }
     public double getIntakeMotorPower() {
         return intakeMotor.getTargetPower();
     }
@@ -192,11 +197,11 @@ public class LM2Board implements ProgrammingBoard {
     public void retractBlocker() {
         blockerServo.setPosition(0.0);
     }
-    public Pose2D getCurrentFTCPose() {return currentPose; }
-    public void setOdoPos(Pose2D pos) {
-        odoPod.setPosition(pos);
+    public Pose2D getCurrentFTCPose() {
+        return odoPod.getPosition();
     }
     public Pose getCurrentPedroPose() {
+        Pose2D currentPose = getCurrentFTCPose();
         double x = currentPose.getX(DistanceUnit.INCH);
         double y = currentPose.getY(DistanceUnit.INCH);
         double heading = currentPose.getHeading(AngleUnit.RADIANS);

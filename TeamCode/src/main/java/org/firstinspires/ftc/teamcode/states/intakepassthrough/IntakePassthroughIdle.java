@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.states.intakepassthrough;
 /** Idle state for intake and passthrough*/
 public class IntakePassthroughIdle extends IntakePassthroughState {
     public IntakePassthroughIdle() {
-        super(0.0, 0.0);
+        super(0.0, 0.0, false);
     }
 
     @Override

@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.states.intakepassthrough;
 /** Eject state for intake and passthrough*/
 public class IntakePassthroughReverse extends IntakePassthroughState {
     public IntakePassthroughReverse() {
-        super(-0.75, -0.75);
+        super(-0.75, -0.75, false);
     }
 
     @Override

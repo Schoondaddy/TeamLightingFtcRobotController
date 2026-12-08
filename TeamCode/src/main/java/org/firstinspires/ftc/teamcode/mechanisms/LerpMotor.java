@@ -44,6 +44,15 @@ public class LerpMotor {
         return targetPower;
     }
 
+    public void setCurrentPower(double power) {
+        this.targetPower = power;
+        this.currentPower = power;
+    }
+
+    public double getCurrentPower() {
+        return currentPower;
+    }
+
     public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior behavior) {
         motor.setZeroPowerBehavior(behavior);
     }
