@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.drivercontrol.DriverControl;
 import org.firstinspires.ftc.teamcode.drivercontrol.LM2Control;
 import org.firstinspires.ftc.teamcode.mechanisms.LM2Board;
+import org.firstinspires.ftc.teamcode.opmodes.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.states.StateCategory;
 import org.firstinspires.ftc.teamcode.states.StateMachine;
@@ -26,7 +27,7 @@ public class LM2TeleOp extends OpMode {
     /** The time that has elapsed during the match */
     public ElapsedTime matchTimer;
     public Follower follower;
-    private Pose startPose = new Pose(8.8, 132.7,Math.PI * 3/2);
+
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
@@ -35,7 +36,7 @@ public class LM2TeleOp extends OpMode {
         matchTimer = new ElapsedTime();
         dc = new LM2Control();
         dc.init(telemetry, board, this, gamepad1, gamepad2);
-        follower.setPose(startPose);
+        follower.setPose(OpModeStorage.autonomousEndPose);
         intakePassthroughStateMachine = new StateMachine<>(this, telemetry, board, gamepad1, gamepad2, StateCategory.INTAKE_PASSTHROUGH);
         intakePassthroughStateMachine.init(new IntakePassthroughIdle());
     }

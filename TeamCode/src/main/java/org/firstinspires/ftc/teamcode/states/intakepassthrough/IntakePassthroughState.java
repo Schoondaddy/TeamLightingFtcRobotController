@@ -14,6 +14,10 @@ public abstract class IntakePassthroughState extends RobotState<LM2Board, LM2Tel
     /** Maximum/target passthrough power level set by the state */
     private final double PASSTHROUGH_POWER;
     private final boolean FLICKERS_PASSTHROUGH;
+    /** Length of passthrough on/off cycles */
+    private final double PASSTHROUGH_CYCLE_TIME = 1.0;
+    /** Percent (expressed as decimal) of cycle passthrough is powered on */
+    private final double PASSTHROUGH_ON_RATIO = 0.25;
 
     private ElapsedTime time;
     private double startTime;
@@ -39,8 +43,8 @@ public abstract class IntakePassthroughState extends RobotState<LM2Board, LM2Tel
     public void onStateLoop() {
         board.cacheIntakeMotorPower(INTAKE_POWER);
 
-        if (time.time() > 0.25 && FLICKERS_PASSTHROUGH) {
-            if ((time.time() - startTime) % 0.5 < 0.25) {
+        if (time.time() > PASSTHROUGH_CYCLE_TIME * PASSTHROUGH_ON_RATIO && FLICKERS_PASSTHROUGH) {
+            if ((time.time() - startTime) % PASSTHROUGH_CYCLE_TIME < PASSTHROUGH_CYCLE_TIME * PASSTHROUGH_ON_RATIO) {
                 board.setPassthroughMotorPower(PASSTHROUGH_POWER);
             } else {
                 board.setPassthroughMotorPower(0.0);

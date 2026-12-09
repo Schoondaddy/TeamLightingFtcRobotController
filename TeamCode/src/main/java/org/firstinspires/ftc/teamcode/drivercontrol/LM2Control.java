@@ -4,8 +4,11 @@ import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.applyDea
 import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.multiAbsMax;
 import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.quadraticScale;
 
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -42,6 +45,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
     private Pose[] aimPoints;
     private Pose targetPose;
     private Pose currentPose;
+    private Pose lockedPose;
     private double angleToTarget;
     private Follower follower;
     private boolean shootingLock;
@@ -126,7 +130,38 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
 
         telemetry.addData("TPS: ", board.getFlywheelMotor1Vel());
     }
+
+    private void defaultDCLogic() {
+        handleDrivetrain();
+        handlePassthrough();
+        if (gamepad1.yWasPressed()) {
+            depollinatorDeployed = !depollinatorDeployed;
+            if (depollinatorDeployed) {
+                board.deployDepollinator();
+            } else {
+                board.retractDepollinator();
+            }
+        }
+        if (gamepad1.aWasPressed()) {
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughIdle.class);
+
+            angleToTarget = Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x());
+            shootingLock = true;
+            validShot = false;
+            lockedPose = new Pose(currentPose.x(), currentPose.y(), angleToTarget);
+            follower.hold(lockedPose);
+        }
+    }
+
     private void lockedDCLogic() {
+        Velocity velocity = follower.velocity();
+        if (Math.sqrt(Math.pow(velocity.vx, 2) + Math.pow(velocity.vy, 2)) > 5.0) {
+            angleToTarget = Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x());
+            lockedPose = new Pose(currentPose.x(), currentPose.y(), angleToTarget);
+        }
+        follower.hold(lockedPose);
+        telemetry.addData("CP: ", currentPose);
+        telemetry.addData("LP: ", lockedPose);
         /*
         double actualFlywheel1Velocity = board.getFlywheelMotor1Vel();
         double actualFlywheel2Velocity = board.getFlywheelMotor2Vel();
@@ -154,7 +189,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         }
 
         //clean into regular list when possible
-        if (gamepad1.aWasPressed() || Math.abs(gamepad1.left_stick_x) > 0.8 || Math.abs(gamepad1.left_stick_y) > 0.8) {
+        if (gamepad1.aWasPressed() || Math.abs(gamepad1.left_stick_x) > 0.9 || Math.abs(gamepad1.left_stick_y) > 0.9) {
             board.deployBlocker();
             opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughForward.class);
             angleToTarget = 0.0;
@@ -163,30 +198,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
             follower.stop();
         }
     }
-    private void defaultDCLogic() {
-        handleDrivetrain();
-        handlePassthrough();
-        if (gamepad1.yWasPressed()) {
-            depollinatorDeployed = !depollinatorDeployed;
-            if (depollinatorDeployed) {
-                board.deployDepollinator();
-            } else {
-                board.retractDepollinator();
-            }
-        }
-        if (gamepad1.aWasPressed()) {
-            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughIdle.class);
-            board.cacheFlMotorPower(0.0);
-            board.cacheFrMotorPower(0.0);
-            board.cacheBlMotorPower(0.0);
-            board.cacheBrMotorPower(0.0);
 
-            angleToTarget = Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x());
-            shootingLock = true;
-            validShot = false;
-            follower.hold(new Pose(currentPose.x(), currentPose.y(), angleToTarget));
-        }
-    }
     private void handlePassthrough() {
         if (gamepad1.x) {
             opMode.intakePassthroughStateMachine.transitionState(ShootState.class);
@@ -204,54 +216,13 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
      * normalizes motors, and applies Slow Mode </p>
      */
     private void handleDrivetrain() {
-        double axial;
-        double lateral;
-        double yaw;
-        axial = -quadraticScale(applyDeadzone(gamepad1.left_stick_y, 0.05));
-        lateral = quadraticScale(applyDeadzone(gamepad1.left_stick_x, 0.05));
-        yaw = quadraticScale(applyDeadzone(gamepad1.right_stick_x, 0.05));
-
-        if (fieldCentric) {
-            double theta = -follower.pose().heading();
-            double tempLateral = lateral * Math.cos(theta) - axial * Math.sin(theta);
-            double tempAxial   = lateral * Math.sin(theta) + axial * Math.cos(theta);
-
-            lateral = tempLateral;
-            axial = tempAxial;
-        }
-
-        currentVoltage = board.getCachedVoltage();
-
-        double flPower = axial + lateral + yaw;
-        double frPower = axial - lateral - yaw;
-        double blPower = axial - lateral + yaw;
-        double brPower = axial + lateral - yaw;
-
-
-        double max = multiAbsMax(flPower, frPower, blPower, brPower);
-
-        if (max  > 1.0) {
-            flPower /= max;
-            frPower /= max;
-            blPower /= max;
-            brPower /= max;
-        }
-
-        flPower = voltageClamp(flPower);
-        frPower = voltageClamp(frPower);
-        blPower = voltageClamp(blPower);
-        brPower = voltageClamp(brPower);
-
-        board.cacheFlMotorPower(flPower);
-        board.cacheFrMotorPower(frPower);
-        board.cacheBlMotorPower(blPower);
-        board.cacheBrMotorPower(brPower);
-
-
-
-        telemetry.addData("Front left/Right", "%4.2f, %4.2f", flPower, frPower);
-        telemetry.addData("Back  left/Right", "%4.2f, %4.2f", blPower, brPower);
-        telemetry.addData("Voltage", board.getCachedVoltage());
+        DrivePowers powers = ManualDrive.fieldCentric(
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x,
+                follower.pose().heading()
+        );
+        ManualDrive.driveOrHold(follower, powers);
     }
 
 

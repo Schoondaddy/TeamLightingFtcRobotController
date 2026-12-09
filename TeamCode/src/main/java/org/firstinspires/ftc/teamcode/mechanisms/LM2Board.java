@@ -70,18 +70,15 @@ public class LM2Board implements ProgrammingBoard {
     public DcMotorEx flywheelMotor2;
     private MotorWrapper[] driveMotors;
     private GoBildaPinpointDriver odoPod;
-    //Servo indicatorLight;
 
     @Override public void init(HardwareMap hwMap) {
-        //indicatorLight = hwMap.get(Servo.class, "indicator_light");
-        //indicatorLight.setPosition(0.0);
         voltageSensor = hwMap.get(VoltageSensor.class, "Control Hub");
         voltageTimer = new ElapsedTime();
 
         aimServo = hwMap.get(Servo.class, "aim_servo");
         aimServo.scaleRange(0.0,0.4);
         depollinatorServo = hwMap.get(Servo.class, "depollinator_servo");
-        depollinatorServo.scaleRange(0,0.69);
+        depollinatorServo.scaleRange(0,1.0);
         blockerServo = hwMap.get(Servo.class, "blocker_servo");
         blockerServo.scaleRange(0.55,0.8);
 
@@ -112,8 +109,8 @@ public class LM2Board implements ProgrammingBoard {
         flywheelMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
         flywheelMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheelMotor2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheelMotor1.setVelocityPIDFCoefficients(25, 0.0, 0.5, 12.2);
-        flywheelMotor2.setVelocityPIDFCoefficients(25, 0.0, 0.5, 12.2);
+        flywheelMotor1.setVelocityPIDFCoefficients(7.0, 0.0, 3.0, 12.1);
+        flywheelMotor2.setVelocityPIDFCoefficients(7.0, 0.0, 3.0, 12.1);
 
         odoPod = hwMap.get(GoBildaPinpointDriver.class, "odo_pod");
     }
@@ -189,7 +186,7 @@ public class LM2Board implements ProgrammingBoard {
         depollinatorServo.setPosition(1.0);
     }
     public void retractDepollinator() {
-        depollinatorServo.setPosition(0.0);
+        depollinatorServo.setPosition(0.5);
     }
     public void deployBlocker() {
         blockerServo.setPosition(1.0);
