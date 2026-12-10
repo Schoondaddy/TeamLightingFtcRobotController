@@ -62,7 +62,7 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
         this.FWStop = false;
         this.hoodStop = false;
 
-        flywheelVel = 2300.0;
+        flywheelVel = 2160.0;
         hoodAngle = 0.5;
     }
 
@@ -82,10 +82,10 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
         matchTimer = new ElapsedTime();
         errorWindow.clear();
         errorSum = 0.0;
-        p = 3.4;
-        i = 0;
-        d = 0;
-        f = 12.4;
+        p = 0.0;
+        i = 0.0;
+        d = 0.0;
+        f = 0.0;
     }
 
     @Override public void loop() {
@@ -119,10 +119,10 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
             p-= .05;
         }
         if (gamepad1.dpad_right) {
-            //i += .001;
+            i += .001;
         }
         if (gamepad1.dpad_left) {
-            //i -= .001;
+            i -= .001;
         }
         if (gamepad1.y) {
             d += .005;

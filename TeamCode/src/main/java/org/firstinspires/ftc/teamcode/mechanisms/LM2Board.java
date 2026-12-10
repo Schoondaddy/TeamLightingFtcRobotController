@@ -109,8 +109,8 @@ public class LM2Board implements ProgrammingBoard {
         flywheelMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
         flywheelMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheelMotor2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheelMotor1.setVelocityPIDFCoefficients(7.0, 0.0, 3.0, 12.1);
-        flywheelMotor2.setVelocityPIDFCoefficients(7.0, 0.0, 3.0, 12.1);
+        flywheelMotor1.setVelocityPIDFCoefficients(30.0, 0.0, 2.0, 11.8);
+        flywheelMotor2.setVelocityPIDFCoefficients(30.0, 0.0, 2.0, 11.8);
 
         odoPod = hwMap.get(GoBildaPinpointDriver.class, "odo_pod");
     }

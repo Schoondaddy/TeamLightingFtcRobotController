@@ -23,24 +23,22 @@ import org.firstinspires.ftc.teamcode.states.intakepassthrough.ShootState;
 
 
 public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
-    private boolean validShot = false;
-    /** Toggles Slow Mode */
     private final double HACoeff = 0.0016048838245685203;
     private final double HAIntercept = 0.30236854762302606;
     private final double FWCoeff = 5.748051104485917;
     private final double FWIntercept = 2019.7098889481729 ;
-    private boolean killSwitch;
-    /** The amount of time (seconds) the touchpad needs to be held in order to flip the kill switch*/
-    private double killSwitchHoldTime;
+    /** Position that robot is reset to for odo reset
+     *  Front of robot should be directly contacting our side of metal hive structure,
+     *  centered on hive rotation point plane */
+    private final Pose ODO_RESET_POSE = new Pose(38.5, 70.75 , 0.0);
+    /** The amount of time (seconds) the touchpad needs to be held in order to trigger and odo reset*/
+    private final double ODO_RESET_HOLD_TIME = 2.0;
     /** The theoretical voltage the robot should have */
     private double nominalVoltage;
     /** The actual voltage the robot has */
     private double currentVoltage;
     private double flywheelVelocity;
-    /** Toggles field centric drive */
-    private boolean fieldCentric;
     private boolean depollinatorDeployed;
-    private boolean pedroBreak;
     public ElapsedTime matchTimer;
     private Pose[] aimPoints;
     private Pose targetPose;
@@ -49,7 +47,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
     private double angleToTarget;
     private Follower follower;
     private boolean shootingLock;
-    private ElapsedTime killSwitchTimer;
+    private ElapsedTime odoResetTimer;
     @Override
     public void init(Telemetry telemetry, LM2Board board, LM2TeleOp opMode, Gamepad gamepad1, Gamepad gamepad2) {
         this.board = board;
@@ -58,13 +56,10 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         this.gamepad2 = gamepad2;
         this.telemetry = telemetry;
 
-        killSwitch = false;
-        killSwitchHoldTime = 3.0;
         nominalVoltage = 12.0;
         currentVoltage = nominalVoltage;
         matchTimer = new ElapsedTime();
         flywheelVelocity = 2300.0;
-        fieldCentric = true;
         aimPoints = new Pose[]{new Pose(58, 86.5), new Pose(58, 53.5)};
     }
 
@@ -77,7 +72,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         board.setFlywheelMotor1Vel(flywheelVelocity);
         board.setFlywheelMotor2Vel(flywheelVelocity);
         follower = opMode.follower;
-        killSwitchTimer = new ElapsedTime();
+        odoResetTimer = new ElapsedTime();
     }
 
     @Override
@@ -95,20 +90,18 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
 
         //kill switch
         if (gamepad2.touchpadWasPressed()) {
-            killSwitchTimer.reset();
+            odoResetTimer.reset();
         }
         if (gamepad2.touchpad) {
             gamepad2.rumbleBlips(3);
-            if (killSwitchTimer.seconds() > killSwitchHoldTime) {
-                killSwitch = !killSwitch;
-                board.flipKillSwitch();
+            if (odoResetTimer.seconds() > ODO_RESET_HOLD_TIME) {
                 gamepad1.rumbleBlips(3);
                 gamepad2.rumbleBlips(3);
+                follower.setPose(ODO_RESET_POSE);
+                odoResetTimer.reset();
             }
         }
-        if (killSwitch) {
-            return;
-        }
+
 
         //dynamic flywheel speed
         double dist = currentPose.distance(targetPose);
@@ -147,7 +140,6 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
 
             angleToTarget = Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x());
             shootingLock = true;
-            validShot = false;
             lockedPose = new Pose(currentPose.x(), currentPose.y(), angleToTarget);
             follower.hold(lockedPose);
         }
@@ -194,7 +186,6 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
             opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughForward.class);
             angleToTarget = 0.0;
             shootingLock = false;
-            validShot = false;
             follower.stop();
         }
     }
