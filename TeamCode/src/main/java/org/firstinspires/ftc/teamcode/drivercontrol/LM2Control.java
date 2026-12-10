@@ -79,7 +79,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
     public void loop() {
         currentPose = follower.pose();
         currentVoltage = board.getCachedVoltage();
-        if (currentPose.y() > 70.0) {
+        if (currentPose.y() > 72.0) {
             targetPose = aimPoints[0];
         } else {
             targetPose = aimPoints[1];
@@ -88,7 +88,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         telemetry.addData("X: ", targetPose.x());
         telemetry.addData("Y: ", targetPose.y());
 
-        //kill switch
+        //kill switch - now odo reset
         if (gamepad2.touchpadWasPressed()) {
             odoResetTimer.reset();
         }
