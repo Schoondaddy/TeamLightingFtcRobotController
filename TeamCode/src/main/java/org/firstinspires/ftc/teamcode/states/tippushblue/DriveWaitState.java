@@ -1,12 +1,12 @@
-package org.firstinspires.ftc.teamcode.states.tippush;
+package org.firstinspires.ftc.teamcode.states.tippushblue;
 
 import org.firstinspires.ftc.teamcode.mechanisms.LM2Board;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.ShootPushAuto;
 import org.firstinspires.ftc.teamcode.states.RobotState;
 import org.firstinspires.ftc.teamcode.states.StateCategory;
 
-public class ToPushState  extends RobotState<LM2Board, ShootPushAuto> {
-    public ToPushState() { super(StateCategory.DRIVE); }
+public class DriveWaitState extends RobotState<LM2Board, ShootPushAuto> {
+    public DriveWaitState() { super(StateCategory.DRIVE); }
 
     @Override
     public void onStateStart() {

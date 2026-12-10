@@ -1,12 +1,12 @@
-package org.firstinspires.ftc.teamcode.states.tippush;
+package org.firstinspires.ftc.teamcode.states.tippushblue;
 
 import org.firstinspires.ftc.teamcode.mechanisms.LM2Board;
 import org.firstinspires.ftc.teamcode.opmodes.autonomous.ShootPushAuto;
 import org.firstinspires.ftc.teamcode.states.RobotState;
 import org.firstinspires.ftc.teamcode.states.StateCategory;
 
-public class ShootState  extends RobotState<LM2Board, ShootPushAuto> {
-    public ShootState() { super(StateCategory.TURRET_AIM); }
+public class IdleShooterState  extends RobotState<LM2Board, ShootPushAuto> {
+    public IdleShooterState() { super(StateCategory.TURRET_AIM); }
 
     @Override
     public void onStateStart() {
