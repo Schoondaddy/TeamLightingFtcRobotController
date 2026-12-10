@@ -1,0 +1,25 @@
+package org.firstinspires.ftc.teamcode.states.tippush;
+
+import org.firstinspires.ftc.teamcode.mechanisms.LM2Board;
+import org.firstinspires.ftc.teamcode.opmodes.autonomous.ShootPushAuto;
+import org.firstinspires.ftc.teamcode.states.RobotState;
+import org.firstinspires.ftc.teamcode.states.StateCategory;
+
+public class ToGardenState  extends RobotState<LM2Board, ShootPushAuto> {
+    public ToGardenState() { super(StateCategory.DRIVE); }
+
+    @Override
+    public void onStateStart() {
+        System.out.println("This state was transitioned into!");
+    }
+
+    @Override
+    public void onStateLoop() {
+        System.out.println("This state was active during an op-mode loop!");
+    }
+
+    @Override
+    public void onStateEnd() {
+        System.out.println("This state was transitioned out of!");
+    }
+}
