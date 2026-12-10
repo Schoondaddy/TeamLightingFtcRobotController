@@ -46,6 +46,16 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
     private Follower follower;
     private boolean shootingLock;
     private ElapsedTime killSwitchTimer;
+    private final PoseFactory q2 = PoseFactory.degrees();
+    private final PoseFactory q1 = q2.mirrorX(72.0);
+    private final PoseFactory q3 = q2.mirrorY(72.0);
+    private final PoseFactory q4 = q3.mirrorX(72.0);
+
+    private final Pose quad2Start = q2.of(8.8, 132.7, 0);
+    private final Pose quad1Start = q1.of(8.8, 132.7, 0);
+    private final Pose quad3Start = q3.of(8.8, 132.7, 0);
+    private final Pose quad4Start = q4.of(8.8, 132.7, 0);
+
     @Override
     public void init(Telemetry telemetry, LM2Board board, LM2TeleOp opMode, Gamepad gamepad1, Gamepad gamepad2) {
         this.board = board;
@@ -80,7 +90,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
     public void loop() {
         currentPose = follower.pose();
         currentVoltage = board.getCachedVoltage();
-        if (currentPose.y() > 70.0) {
+        if (currentPose.y() > 72.0) {
             targetPose = aimPoints[0];
         } else {
             targetPose = aimPoints[1];
@@ -89,22 +99,40 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         telemetry.addData("X: ", targetPose.x());
         telemetry.addData("Y: ", targetPose.y());
 
-        //kill switch
+        //kill switch - now odo reset
         if (gamepad2.touchpadWasPressed()) {
             killSwitchTimer.reset();
         }
         if (gamepad2.touchpad) {
             gamepad2.rumbleBlips(3);
             if (killSwitchTimer.seconds() > killSwitchHoldTime) {
-                killSwitch = !killSwitch;
-                board.flipKillSwitch();
+                Pose quadrant;
+                if (currentPose.y() > 72.0) {
+                    if (currentPose.x() > 72.0) {
+                        quadrant = quad1Start:
+                    } else {
+                        quadrant = quad2Start;
+                    }
+                } else {
+                    if (currentPose.x() > 72.0) {
+                        quadrant = quad4Start;
+                    } else {
+                        quadrant = quad3Start;
+                    }
+                }
+                double halfPi = Math.PI / 2.0;
+                double nearestCardinal = Math.round(currentPose.heading() / halfPi ) * halfPi;
+                nearestCardinal = (nearestCardinal % (2 * Math.PI) + (2 * Math.PI)) % (2 * Math.PI);
+                opMode.follower.setPose(new Pose(quadrant.x(), quadrant.y(), nearestCardinal);
                 gamepad1.rumbleBlips(3);
                 gamepad2.rumbleBlips(3);
             }
         }
+        /*
         if (killSwitch) {
             return;
         }
+        */
 
         //dynamic flywheel speed
         double dist = currentPose.distance(targetPose);
