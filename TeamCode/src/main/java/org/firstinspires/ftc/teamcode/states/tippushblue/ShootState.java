@@ -15,9 +15,9 @@ public class ShootState  extends RobotState<LM2Board, ShootPushAuto> {
     public void onStateStart() {
         System.out.println("This state was transitioned into!");
         timer.reset();
-        board.cachePassthroughMotorPower(0.70);
-        board.setFlywheelMotor1Vel(0.63); // set value
-        board.setFlywheelMotor2Vel(0.63); //set values
+        board.cachePassthroughMotorPower(0.62);
+        board.setFlywheelMotor1Vel(992); // set value
+        board.setFlywheelMotor2Vel(992); //set values
     }
 
     @Override
