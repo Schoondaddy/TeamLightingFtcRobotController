@@ -18,8 +18,8 @@ import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthrough
 @Autonomous
 public class ShootParkAuto extends OpMode {
     private final Pose START_POSITION = new Pose(58.5, 8.5, Math.PI/2);
-    private Follower follower;
-    private LM2Board board;
+    public Follower follower;
+    public LM2Board board;
     private StateMachine<LM2Board, LM2TeleOp> intakePassthroughStateMachine;
 
     @Override
