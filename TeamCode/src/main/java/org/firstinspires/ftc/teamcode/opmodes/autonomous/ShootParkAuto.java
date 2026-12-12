@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.states.StateCategory;
 import org.firstinspires.ftc.teamcode.states.StateMachine;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughIdle;
 
-@Autonomous
+
 public class ShootParkAuto extends OpMode {
     private final Pose START_POSITION = new Pose(58.5, 8.5, Math.PI/2);
     private Follower follower;

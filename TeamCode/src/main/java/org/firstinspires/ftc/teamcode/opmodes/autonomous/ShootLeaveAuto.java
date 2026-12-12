@@ -3,11 +3,13 @@ package org.firstinspires.ftc.teamcode.opmodes.autonomous;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.mechanisms.LM2Board;
+import org.firstinspires.ftc.teamcode.opmodes.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.states.StateCategory;
 import org.firstinspires.ftc.teamcode.states.StateMachine;
@@ -33,6 +35,7 @@ public class ShootLeaveAuto extends OpMode {
         }
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
+        follower.setPose(new Pose(58, 12, Math.PI/2));
         board = new LM2Board();
         board.init(hardwareMap);
         driveSM = new StateMachine<>(this, telemetry, board, gamepad1, gamepad2, StateCategory.DRIVE);
@@ -43,7 +46,6 @@ public class ShootLeaveAuto extends OpMode {
     public void start() {
         driveSM.init(new OffWallDriveState());
         shootSM.init(new ShootState());
-
     }
 
     @Override
@@ -52,5 +54,10 @@ public class ShootLeaveAuto extends OpMode {
         driveSM.loop();
         shootSM.loop();
         board.writeLoop();
+    }
+
+    @Override
+    public void stop() {
+        OpModeStorage.autonomousEndPose = follower.pose();
     }
 }

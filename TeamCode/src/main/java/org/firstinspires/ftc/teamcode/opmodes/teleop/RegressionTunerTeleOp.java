@@ -28,7 +28,7 @@ public class RegressionTunerTeleOp extends OpMode {
      */
     RegressionTuneControl driverControl;
     public Follower follower;
-    public Pose targetPose = new Pose(58, 86.5);
+    public Pose targetPose = new Pose(58, 53.5);
 
     @Override
     public void init() {

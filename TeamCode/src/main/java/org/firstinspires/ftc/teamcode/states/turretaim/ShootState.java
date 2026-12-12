@@ -14,18 +14,28 @@ public class ShootState extends RobotState<LM2Board, ShootLeaveAuto> {
     public void onStateStart() {
         stateTimer = new ElapsedTime();
         stateTimer.reset();
-        board.setFlywheelMotor2Vel(992);
-        board.setFlywheelMotor1Vel(992);
-        board.setAimServoPosition(0.61);
+        board.setFlywheelMotor2Vel(2150.0);
+        board.setFlywheelMotor1Vel(2150.0);
+        board.setAimServoPosition(0.4);
     }
 
     @Override
     public void onStateLoop() {
-        if (stateTimer.seconds() > 3) {
-            board.retractBlocker();
-            board.cachePassthroughMotorPower(1);
-            board.cacheIntakeMotorPower(0.75);
+        if (stateTimer.seconds() > 3.0) {
+            if (stateTimer.seconds() < 10.0){
+                board.retractBlocker();
+                board.cachePassthroughMotorPower(1);
+                board.cacheIntakeMotorPower(0.75);
+            } else {
+                board.deployBlocker();
+                board.cachePassthroughMotorPower(0.0);
+                board.cacheIntakeMotorPower(0.0);
+                board.setFlywheelMotor2Vel(0.0);
+                board.setFlywheelMotor1Vel(0.0);
+            }
+
         }
+
     }
 
     @Override

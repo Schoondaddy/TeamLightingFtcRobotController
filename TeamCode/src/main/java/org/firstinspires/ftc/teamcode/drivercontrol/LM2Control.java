@@ -23,10 +23,6 @@ import org.firstinspires.ftc.teamcode.states.intakepassthrough.ShootState;
 
 
 public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
-    private final double HACoeff = 0.0016048838245685203;
-    private final double HAIntercept = 0.30236854762302606;
-    private final double FWCoeff = 5.748051104485917;
-    private final double FWIntercept = 2019.7098889481729 ;
     /** Position that robot is reset to for odo reset
      *  Front of robot should be directly contacting our side of metal hive structure,
      *  centered on hive rotation point plane */
@@ -47,6 +43,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
     private double angleToTarget;
     private Follower follower;
     private boolean shootingLock;
+    private boolean intaking;
     private ElapsedTime odoResetTimer;
     @Override
     public void init(Telemetry telemetry, LM2Board board, LM2TeleOp opMode, Gamepad gamepad1, Gamepad gamepad2) {
@@ -65,6 +62,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
 
     @Override
     public void start() {
+        intaking = false;
         depollinatorDeployed = false;
         board.retractDepollinator();
         board.deployBlocker();
@@ -102,6 +100,9 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
             }
         }
 
+        if (gamepad1.rightTriggerWasPressed()){
+            intaking = !intaking;
+        }
 
         //dynamic flywheel speed
         double dist = currentPose.distance(targetPose);
@@ -119,7 +120,6 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         } else {
             defaultDCLogic();
         }
-
 
         telemetry.addData("TPS: ", board.getFlywheelMotor1Vel());
     }
@@ -154,22 +154,6 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         follower.hold(lockedPose);
         telemetry.addData("CP: ", currentPose);
         telemetry.addData("LP: ", lockedPose);
-        /*
-        double actualFlywheel1Velocity = board.getFlywheelMotor1Vel();
-        double actualFlywheel2Velocity = board.getFlywheelMotor2Vel();
-
-        if (Math.abs(flywheelVelocity - actualFlywheel1Velocity) < 50 && Math.abs(flywheelVelocity - actualFlywheel2Velocity) < 50 && follower.pose().heading() - angleToTarget < 0.1) {
-            if (!validShot) {
-                board.retractBlocker();
-                opMode.intakePassthroughStateMachine.transitionState(ShootState.class);
-                validShot = true;
-            }
-            telemetry.addData("Valid Shot", true);
-
-        } else {
-            telemetry.addData("Valid Shot", false);
-        }
-        */
 
         if (gamepad1.xWasPressed()) {
             board.retractBlocker();
@@ -183,7 +167,6 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         //clean into regular list when possible
         if (gamepad1.aWasPressed() || Math.abs(gamepad1.left_stick_x) > 0.9 || Math.abs(gamepad1.left_stick_y) > 0.9) {
             board.deployBlocker();
-            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughForward.class);
             angleToTarget = 0.0;
             shootingLock = false;
             follower.stop();
@@ -197,8 +180,10 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
             opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughReverse.class);
         } else if (gamepad1.left_bumper) {
             opMode.intakePassthroughStateMachine.transitionState(IntakeReverse.class);
-        } else {
+        } else if (intaking) {
             opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughForward.class);
+        } else {
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughIdle.class);
         }
     }
     /**

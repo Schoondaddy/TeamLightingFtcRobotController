@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.states.tippushblue.DriveWaitState;
 import org.firstinspires.ftc.teamcode.states.tippushblue.ShootState;
 
 
-@Autonomous
+
     public class ShootPushAuto extends OpMode {
         public final boolean allianceFlip = false;
         public Follower follower;
