@@ -13,8 +13,9 @@ public class PushState  extends RobotState<LM2Board, ShootPushAuto> {
 
     @Override
     public void onStateStart() {
+
         KoolPaths paths = new KoolPaths();
-        schedule(follow(opMode.follower, paths.path1()));
+        schedule(follow(opMode.follower, paths.path3()));
     }
 
     @Override

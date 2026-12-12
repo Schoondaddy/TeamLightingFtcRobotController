@@ -36,7 +36,7 @@ import org.firstinspires.ftc.teamcode.states.tippushblue.ShootState;
             }
             Scheduler.reset();
             follower = Constants.create(hardwareMap);
-            follower.setPose(new Pose(57.1, 7.8, Math.PI));
+            follower.setPose(new Pose(57.1, 7.8, Math.PI / 2));
             board = new LM2Board();
             board.init(hardwareMap);
             driveSM = new StateMachine<>(this, telemetry, board, gamepad1, gamepad2, StateCategory.DRIVE);
@@ -53,6 +53,8 @@ import org.firstinspires.ftc.teamcode.states.tippushblue.ShootState;
         @Override
         public void loop() {
             board.readLoop();
+            follower.update();
+            Scheduler.execute();
             driveSM.loop();
             shootSM.loop();
             board.writeLoop();

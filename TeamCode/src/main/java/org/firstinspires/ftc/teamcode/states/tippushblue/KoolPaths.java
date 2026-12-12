@@ -6,6 +6,8 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+
 public class KoolPaths {
 //default red
     private  PoseFactory poseFactory = PoseFactory.degrees();
@@ -30,7 +32,11 @@ public class KoolPaths {
     }
 
     public Path path3() {
-        return Paths.line(point3Start, point3).linear(point3Start, point3);
+        return Paths.line(point3Start, point3).linear(point3Start, point3).with(
+                Constants.foresightConfig.maxPathSpeed.at(0.5),             // Caps speed to 50% of max achievable velocity
+                Constants.foresightConfig.maxAccelerationConstraint.at(30.0), // Caps acceleration to 30 in/s²
+                Constants.foresightConfig.maxBrakingPower.at(0.15)          // Lowers reverse braking power cap
+        );
     }
 
     public void turnBlue() {
