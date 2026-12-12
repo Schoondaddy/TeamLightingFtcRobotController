@@ -53,6 +53,7 @@ public class LM2TeleOp extends OpMode {
         dc.loop();
         intakePassthroughStateMachine.loop();
         board.writeLoop();
+        board.flashColor();
         Pose pedroPose = follower.pose();
         telemetry.addData("X", pedroPose.x());
         telemetry.addData("Y", pedroPose.y());

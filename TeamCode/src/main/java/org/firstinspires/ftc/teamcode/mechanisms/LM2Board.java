@@ -16,6 +16,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
+import java.util.Map;
+
 public class LM2Board implements ProgrammingBoard {
     private static class MotorWrapper {
         private boolean killSwitch = false;
@@ -70,8 +72,17 @@ public class LM2Board implements ProgrammingBoard {
     public DcMotorEx flywheelMotor2;
     private MotorWrapper[] driveMotors;
     private GoBildaPinpointDriver odoPod;
+    /*
+    public enum Color {
+        RED, BLUE, GREEN, ORANGE, YELLOW, PURPLE
+    }
+    private Map<Color, Double> colorMap;
+    */
+    private Servo indicatorLight;
 
     @Override public void init(HardwareMap hwMap) {
+        indicatorLight = hwMap.get(Servo.class, "indicator_light");
+        indicatorLight.setPosition(0.0);
         voltageSensor = hwMap.get(VoltageSensor.class, "Control Hub");
         voltageTimer = new ElapsedTime();
 
@@ -126,7 +137,6 @@ public class LM2Board implements ProgrammingBoard {
         for (MotorWrapper motor : driveMotors) {
             motor.write();
         }
-
         intakeMotor.loop();
         passthroughMotor.loop();
     }
@@ -220,4 +230,16 @@ public class LM2Board implements ProgrammingBoard {
             motor.killSwitch = killSwitch;
         }
     }
+    public void flashColor() {
+        indicatorLight.setPosition(0.28);
+    }
+        /*
+        double rand = Math.random();
+        if (rand > .98) {
+            double color = Math.random();
+            indicatorLight.setPosition(color);
+            return color;
+        }
+
+         */
 }
