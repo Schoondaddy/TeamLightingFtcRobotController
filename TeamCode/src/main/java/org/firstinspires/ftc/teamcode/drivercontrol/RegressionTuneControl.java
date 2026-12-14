@@ -153,13 +153,12 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
             hoodStop = !hoodStop;
         }
         if (gamepad1.aWasPressed()) {
-            try {
+            if (!shots.isEmpty()) {
                 shots.removeLast();
-            } catch (Exception e) {
-                telemetry.addData("Error", e);
             }
         }
         if (!driveStop) {
+            this.writeCSV();
             handleDrivetrain();
             if (!intakeStop) {
                 board.cacheIntakeMotorPower(0.75);
@@ -184,6 +183,8 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
 
         if (gamepad1.rightTriggerWasPressed()) {
             board.retractBlocker();
+            board.cachePassthroughMotorPower(0.75);
+            board.cacheIntakeMotorPower(0);
         } else if (gamepad1.rightTriggerWasReleased()) {
             recentShot = new ShotData(hoodAngle,actualFlywheelVel,distance);
             board.deployBlocker();
@@ -195,6 +196,7 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
             //logs the TARGET flywheel speed, not the actual speed
             shots.add(recentShot);
             dataPoints++;
+            this.writeCSV();
         }
 
         telemetry.addData("Hood Angle", hoodAngle);
@@ -300,4 +302,5 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
             telemetry.addData("Server Error", e.getMessage());
         }
     }
+
 }

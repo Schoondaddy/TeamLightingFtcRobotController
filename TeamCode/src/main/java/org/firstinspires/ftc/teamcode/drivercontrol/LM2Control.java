@@ -146,6 +146,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
     }
 
     private void lockedDCLogic() {
+        //if lock held while moving
         Velocity velocity = follower.velocity();
         if (Math.sqrt(Math.pow(velocity.vx, 2) + Math.pow(velocity.vy, 2)) > 5.0) {
             angleToTarget = Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x());
