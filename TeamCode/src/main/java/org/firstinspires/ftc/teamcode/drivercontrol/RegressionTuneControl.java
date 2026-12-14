@@ -206,8 +206,8 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         }
 
         boolean xPressed = gamepad1.xWasPressed();
-        if (driveStop && xPressed) {
-            //logs the TARGET flywheel speed, not the actual speed
+        if (xPressed) {
+            //logs the actual flywheel speed, not the target speed
             shots.add(recentShot);
             dataPoints++;
             this.writeCSV();
