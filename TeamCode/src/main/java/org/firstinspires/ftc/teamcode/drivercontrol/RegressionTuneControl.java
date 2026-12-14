@@ -47,10 +47,11 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
     private double targetX;
     private double targetY;
     private Follower follower;
-
+    private ElapsedTime purgeTimer;
     private ElapsedTime uploadTimer;
     private boolean serverActive;
     private ShotData recentShot = new ShotData(-1.0, -1.0, -1.0);
+    private boolean maybeResetting = false;
     private static class ErrorSample {
         final double time;
         final double error;
@@ -88,6 +89,7 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         board.setAimServoPosition(hoodAngle);
         board.deployBlocker();
         matchTimer = new ElapsedTime();
+        purgeTimer = new ElapsedTime();
         errorWindow.clear();
         errorSum = 0.0;
         follower = opMode.follower;
@@ -118,6 +120,18 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         }
 
         double aveError = errorWindow.isEmpty() ? 0.0 : errorSum / errorWindow.size();
+
+        if (gamepad1.left_stick_button && gamepad1.right_stick_button) {
+            if (!maybeResetting) {
+                maybeResetting = true;
+                purgeTimer.reset();
+            }
+            if (purgeTimer.seconds() > 15.0) {
+                shots.clear();
+            }
+        } else {
+            maybeResetting = false;
+        }
 
         if (gamepad1.bWasPressed()) {
             intakeStop = !intakeStop;
