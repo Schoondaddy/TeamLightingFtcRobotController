@@ -20,8 +20,10 @@ import org.firstinspires.ftc.teamcode.opmodes.teleop.RegressionTunerTeleOp;
 import org.firstinspires.ftc.teamcode.utils.CSVWebServer;
 import org.firstinspires.ftc.teamcode.utils.ShotData;
 
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -37,7 +39,6 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
     private Pose targetPose;
     private ElapsedTime matchTimer;
     public LinkedList<ShotData> shots = new LinkedList<>();
-    public int dataPoints = 0;
     private boolean driveStop;
     private boolean intakeStop;
     private boolean hoodStop;
@@ -65,6 +66,8 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
     private final Deque<ErrorSample> errorWindow = new ArrayDeque<>();
     private double errorSum = 0.0;
     private static final double WINDOW_SECONDS = 5.0;
+    private static final String TUNING_DIR_NAME = "tuning";
+    private static final String CSV_NAME = "shots.csv";
 
     public void init(Telemetry telemetry, LM2Board board, RegressionTunerTeleOp opMode, Gamepad gamepad1, Gamepad gamepad2) {
         this.opMode = opMode;
@@ -80,6 +83,8 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         flywheelVel = 2300.0;
         hoodAngle = 0.5;
         uploadTimer = new ElapsedTime();
+        CSV = getPersistentCsv();
+        loadCSV();
     }
 
     @Override
@@ -128,6 +133,7 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
             }
             if (purgeTimer.seconds() > 15.0) {
                 shots.clear();
+                writeCSV();
             }
         } else {
             maybeResetting = false;
@@ -145,7 +151,6 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
             telemetry.addData("Start pressed", true);
             if (uploadTimer.seconds() > 5.0) {
                 telemetry.addData("Uploading", true);
-                writeCSV();
                 openServer();
                 serverActive = true;
             }
@@ -169,10 +174,10 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         if (gamepad1.aWasPressed()) {
             if (!shots.isEmpty()) {
                 shots.removeLast();
+                writeCSV();
             }
         }
         if (!driveStop) {
-            this.writeCSV();
             handleDrivetrain();
             if (!intakeStop) {
                 board.cacheIntakeMotorPower(0.75);
@@ -209,7 +214,6 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         if (xPressed) {
             //logs the actual flywheel speed, not the target speed
             shots.add(recentShot);
-            dataPoints++;
             this.writeCSV();
         }
 
@@ -218,15 +222,13 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         telemetry.addData("Target FW speed", flywheelVel);
         telemetry.addData("Actual FW speed: ", board.getFlywheelMotor1Vel());
         telemetry.addData("Past 5 second FW Inaccuracy", aveError);
-        telemetry.addData("Data points", dataPoints);
+        telemetry.addData("Data points", shots.size());
         telemetry.addData("Voltage", board.getCachedVoltage());
         //telemetry.addData("PID coeffs: ", board.flywheelMotor1.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER).toString());
     }
     public void stop() {
         if (server != null) {
             server.stop();
-        } else {
-            writeCSV(); //so the file will live on the hub even if the human forgot to download the csv in the opmode
         }
     }
     private void handleDrivetrain() {
@@ -293,11 +295,20 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         }
         return hoodAngle;
     }
-
+    private static File getPersistentCsv() {
+        // /sdcard/FIRST/tuning/shots.csv
+        File dir = new File(AppUtil.FIRST_FOLDER, TUNING_DIR_NAME);
+        if (!dir.exists() && !dir.mkdirs()) {
+            // last resort: fall back to the FIRST folder itself
+            return new File(AppUtil.FIRST_FOLDER, CSV_NAME);
+        }
+        return new File(dir, CSV_NAME);
+    }
     public void writeCSV() {
-        CSV = AppUtil.getInstance().getSettingsFile("shots.csv");
+        if (CSV == null) CSV = getPersistentCsv();
+        File tmp = new File(CSV.getParentFile(), CSV_NAME + ".tmp");
 
-        try (BufferedWriter w = new BufferedWriter(new FileWriter(CSV))) {
+        try (BufferedWriter w = new BufferedWriter(new FileWriter(tmp))) {
             w.write(ShotData.HEADER);
             w.newLine();
             for (ShotData s : shots) {
@@ -306,6 +317,12 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
             }
         } catch (IOException e) {
             e.printStackTrace();
+            return;
+        }
+        if (!tmp.renameTo(CSV)) {
+            // fallback if rename fails
+            CSV.delete();
+            tmp.renameTo(CSV);
         }
     }
     public void openServer() {
@@ -316,5 +333,28 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
             telemetry.addData("Server Error", e.getMessage());
         }
     }
-
+    private void loadCSV() {
+        shots.clear();
+        if (CSV == null || !CSV.exists()) {
+            return;
+        }
+        try (BufferedReader r = new BufferedReader(new FileReader(CSV))) {
+            String line = r.readLine(); // skip header
+            while ((line = r.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty()) continue;
+                String[] p = line.split(",");
+                if (p.length < 3) continue;
+                try {
+                    // must match the column order in ShotData.toCsvRow()
+                    shots.add(new ShotData(
+                            Double.parseDouble(p[0]),   // hoodAngle
+                            Double.parseDouble(p[1]),   // flywheel vel
+                            Double.parseDouble(p[2]))); // distance
+                } catch (NumberFormatException ignored) { }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 }
