@@ -6,10 +6,10 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 public class PIDFMotor {
     private final VoltageSensor voltageSensor;
 
-    private double p;
-    private double i;
-    private double d;
-    private double f;
+    private final double p;
+    private final double i;
+    private final double d;
+    private final double f;
 
     private double targetTPS;
 
