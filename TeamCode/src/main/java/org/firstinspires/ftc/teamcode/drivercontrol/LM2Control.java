@@ -1,9 +1,5 @@
 package org.firstinspires.ftc.teamcode.drivercontrol;
 
-import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.applyDeadzone;
-import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.multiAbsMax;
-import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.quadraticScale;
-
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -18,8 +14,8 @@ import org.firstinspires.ftc.teamcode.opmodes.teleop.LM2TeleOp;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughForward;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughIdle;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughReverse;
+import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughShoot;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakeReverse;
-import org.firstinspires.ftc.teamcode.states.intakepassthrough.ShootState;
 
 
 public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
@@ -146,6 +142,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
     }
 
     private void lockedDCLogic() {
+        //if lock held while moving
         Velocity velocity = follower.velocity();
         if (Math.sqrt(Math.pow(velocity.vx, 2) + Math.pow(velocity.vy, 2)) > 5.0) {
             angleToTarget = Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x());
@@ -157,7 +154,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
 
         if (gamepad1.xWasPressed()) {
             board.retractBlocker();
-            opMode.intakePassthroughStateMachine.transitionState(ShootState.class);
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughShoot.class);
         } else if (gamepad1.xWasReleased()) {
             opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughIdle.class);
 
@@ -175,7 +172,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
 
     private void handlePassthrough() {
         if (gamepad1.x) {
-            opMode.intakePassthroughStateMachine.transitionState(ShootState.class);
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughShoot.class);
         } else if (gamepad1.right_bumper) {
             opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughReverse.class);
         } else if (gamepad1.left_bumper) {
