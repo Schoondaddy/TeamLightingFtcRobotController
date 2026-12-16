@@ -11,15 +11,15 @@ public class PIDFMotor {
     private final VoltageSensor voltageSensor;
     private final ElapsedTime elapsedTime;
 
-    private final double p;
-    private final double i;
-    private final double d;
-    private final double f;
+    private  double p;
+    private  double i;
+    private  double d;
+    private  double f;
 
     private double targetTPS;
     /** The current rotation speed of the motor, in ticks per second. */
     private double currentTPS;
-    /** The rotation speed of the motor during the previous call of {@link loop() }, in ticks per second. */
+    /** The rotation speed of the motor during the previous call of {@link () }, in ticks per second. */
     private double previousTPS;
     private int previousPosition;
     private double previousTime;
