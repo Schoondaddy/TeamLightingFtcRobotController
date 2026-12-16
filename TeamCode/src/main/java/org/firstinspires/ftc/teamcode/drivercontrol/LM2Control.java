@@ -63,8 +63,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         board.retractDepollinator();
         board.deployBlocker();
         board.setAimServoPosition(0.5);
-        board.setFlywheelMotor1Vel(flywheelVelocity);
-        board.setFlywheelMotor2Vel(flywheelVelocity);
+        board.setFlywheelTPS(flywheelVelocity);
         follower = opMode.follower;
         odoResetTimer = new ElapsedTime();
     }
@@ -106,9 +105,8 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         board.setAimServoPosition(0.456424/(1+Math.exp(-(-0.368842 * dist + 20.98594))));
         flywheelVelocity = 0.265384 * Math.pow(dist, 2) - 16.07135 * dist + 2371.30367;
         flywheelVelocity = Math.round(flywheelVelocity / 20) * 20;
-        telemetry.addData("Target FW velocity:", flywheelVelocity);
-        board.setFlywheelMotor1Vel(flywheelVelocity);
-        board.setFlywheelMotor2Vel(flywheelVelocity);
+        //telemetry.addData("Target FW velocity:", flywheelVelocity);
+        board.setFlywheelTPS(flywheelVelocity);
 
         //shooting lock toggle
         if (shootingLock) {
@@ -117,7 +115,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
             defaultDCLogic();
         }
 
-        telemetry.addData("TPS: ", board.getFlywheelMotor1Vel());
+        telemetry.addData("TPS: ", board.getFlywheelTPS());
     }
 
     private void defaultDCLogic() {
@@ -149,8 +147,6 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
             lockedPose = new Pose(currentPose.x(), currentPose.y(), angleToTarget);
         }
         follower.hold(lockedPose);
-        telemetry.addData("CP: ", currentPose);
-        telemetry.addData("LP: ", lockedPose);
 
         if (gamepad1.xWasPressed()) {
             board.retractBlocker();

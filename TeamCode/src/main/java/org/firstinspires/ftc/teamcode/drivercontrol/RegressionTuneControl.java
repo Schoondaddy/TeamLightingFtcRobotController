@@ -4,17 +4,13 @@ import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.applyDea
 import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.multiAbsMax;
 import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.quadraticScale;
 
-import android.text.BoringLayout;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
-import org.firstinspires.ftc.teamcode.drivercontrol.DriverControl;
 import org.firstinspires.ftc.teamcode.mechanisms.LM2Board;
 import org.firstinspires.ftc.teamcode.opmodes.teleop.RegressionTunerTeleOp;
 import org.firstinspires.ftc.teamcode.utils.CSVWebServer;
@@ -26,12 +22,9 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedList;
-import java.util.List;
 
 public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTunerTeleOp> {
     public File CSV;
@@ -89,8 +82,7 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
 
     @Override
     public void start() {
-        board.setFlywheelMotor1Vel(flywheelVel);
-        board.setFlywheelMotor2Vel(flywheelVel);
+        board.setFlywheelTPS(flywheelVel);
         board.setAimServoPosition(hoodAngle);
         board.deployBlocker();
         matchTimer = new ElapsedTime();
@@ -113,7 +105,7 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         distance = follower.pose().distance(targetPose);
 
 
-        double actualFlywheelVel = (board.getFlywheelMotor1Vel() + board.getFlywheelMotor2Vel()) / 2;
+        double actualFlywheelVel = board.getFlywheelTPS();
         double now = matchTimer.seconds();
         double currentError = Math.abs(flywheelVel - actualFlywheelVel);
 
@@ -220,7 +212,7 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         telemetry.addData("Hood Angle", hoodAngle);
         telemetry.addData("Distance to target", distance);
         telemetry.addData("Target FW speed", flywheelVel);
-        telemetry.addData("Actual FW speed: ", board.getFlywheelMotor1Vel());
+        telemetry.addData("Actual FW speed: ", board.getFlywheelTPS());
         telemetry.addData("Past 5 second FW Inaccuracy", aveError);
         telemetry.addData("Data points", shots.size());
         telemetry.addData("Voltage", board.getCachedVoltage());
@@ -265,12 +257,10 @@ public class RegressionTuneControl extends DriverControl<LM2Board, RegressionTun
         double increment = 2;
         if (gamepad1.dpad_up) {
             flywheelVel += increment;
-            board.setFlywheelMotor1Vel(flywheelVel);
-            board.setFlywheelMotor2Vel(flywheelVel);
+            board.setFlywheelTPS(flywheelVel);
         } else if (gamepad1.dpad_down) {
             flywheelVel -= increment;
-            board.setFlywheelMotor1Vel(flywheelVel);
-            board.setFlywheelMotor2Vel(flywheelVel);
+            board.setFlywheelTPS(flywheelVel);
         }
         return flywheelVel;
     }
