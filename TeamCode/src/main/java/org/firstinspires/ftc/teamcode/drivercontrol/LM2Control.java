@@ -123,12 +123,16 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
     private void defaultDCLogic() {
         handleDrivetrain();
         handlePassthrough();
-        if (gamepad1.yWasPressed()) {
+        boolean y = gamepad1.yWasPressed();
+        if (y) {
             depollinatorDeployed = !depollinatorDeployed;
             if (depollinatorDeployed) {
-                board.deployDepollinator();
+                telemetry.addData("Depolinater deployed", true);
+                board.wiggleDepollinator();
             } else {
                 board.retractDepollinator();
+                telemetry.addData("Depolinater deployed", false);
+
             }
         }
         if (gamepad1.aWasPressed()) {

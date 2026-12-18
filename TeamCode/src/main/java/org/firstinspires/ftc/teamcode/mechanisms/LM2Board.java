@@ -79,6 +79,9 @@ public class LM2Board implements ProgrammingBoard {
     private Map<Color, Double> colorMap;
     */
     private Servo indicatorLight;
+    private boolean depollinaterWiggle;
+    private ElapsedTime wiggleSwap = new ElapsedTime();
+    private boolean wiggleUp = false;
 
     @Override public void init(HardwareMap hwMap) {
         indicatorLight = hwMap.get(Servo.class, "indicator_light");
@@ -139,6 +142,14 @@ public class LM2Board implements ProgrammingBoard {
         }
         intakeMotor.loop();
         passthroughMotor.loop();
+
+        if (depollinaterWiggle) {
+            if (wiggleSwap.seconds() > 0.1) {
+                depollinatorServo.setPosition(wiggleUp ? 0.63 : 0.55);
+                wiggleSwap.reset();
+                wiggleUp = !wiggleUp;
+            }
+        }
     }
     public double getCachedVoltage() {
         return cachedVoltage;
@@ -193,10 +204,18 @@ public class LM2Board implements ProgrammingBoard {
         return aimServo.getPosition();
     }
     public void deployDepollinator() {
-        depollinatorServo.setPosition(1.0);
+        depollinatorServo.setPosition(0.65);
+        depollinaterWiggle = false;
+
     }
     public void retractDepollinator() {
-        depollinatorServo.setPosition(0.5);
+        depollinatorServo.setPosition(0.175);
+        depollinaterWiggle = false;
+    }
+    public void wiggleDepollinator() {
+        depollinaterWiggle = true;
+        wiggleUp = false;
+        wiggleSwap.reset();
     }
     public void deployBlocker() {
         blockerServo.setPosition(1.0);
