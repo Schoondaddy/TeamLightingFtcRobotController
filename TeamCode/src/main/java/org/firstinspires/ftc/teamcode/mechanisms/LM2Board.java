@@ -3,11 +3,10 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -15,8 +14,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-
-import java.util.Map;
 
 public class LM2Board implements ProgrammingBoard {
     private static class MotorWrapper {
@@ -68,8 +65,7 @@ public class LM2Board implements ProgrammingBoard {
     private MotorWrapper frMotor;
     private MotorWrapper blMotor;
     private MotorWrapper brMotor;
-    public DcMotorEx flywheelMotor1;
-    public DcMotorEx flywheelMotor2;
+    public PIDFController flywheelController;
     private MotorWrapper[] driveMotors;
     private GoBildaPinpointDriver odoPod;
     /*
@@ -117,14 +113,11 @@ public class LM2Board implements ProgrammingBoard {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
-        flywheelMotor1 = hwMap.get(DcMotorEx.class, "flywheel_motor_1");
-        flywheelMotor2 = hwMap.get(DcMotorEx.class, "flywheel_motor_2");
-        flywheelMotor1.setDirection(DcMotorSimple.Direction.FORWARD);
-        flywheelMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
-        flywheelMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheelMotor2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheelMotor1.setVelocityPIDFCoefficients(30.0, 0.0, 2.0, 11.8);
-        flywheelMotor2.setVelocityPIDFCoefficients(30.0, 0.0, 2.0, 11.8);
+        DcMotor[] FWMotors = {hwMap.get(DcMotor.class, "flywheel_motor_1"), hwMap.get(DcMotor.class, "flywheel_motor_2")};
+        FWMotors[0].setDirection(DcMotorSimple.Direction.FORWARD);
+        FWMotors[1].setDirection(DcMotorSimple.Direction.REVERSE);
+        flywheelController = new PIDFController(FWMotors, voltageSensor, new PIDFCoefficients(0.000200, 0.0, 0.0, 0.000387));
+
 
         odoPod = hwMap.get(GoBildaPinpointDriver.class, "odo_pod");
     }
@@ -142,6 +135,7 @@ public class LM2Board implements ProgrammingBoard {
         }
         intakeMotor.loop();
         passthroughMotor.loop();
+        flywheelController.loop();
 
         if (depollinaterWiggle) {
             if (wiggleSwap.seconds() > 0.1) {
@@ -185,17 +179,11 @@ public class LM2Board implements ProgrammingBoard {
     public double getPassthroughMotorPower() {
         return passthroughMotor.getTargetPower();
     }
-    public void setFlywheelMotor1Vel(double velocity) {
-        flywheelMotor1.setVelocity(velocity);
+    public void setFlywheelTPS(double targetTPS) {
+        flywheelController.setTargetTPS(targetTPS);
     }
-    public void setFlywheelMotor2Vel(double velocity) {
-        flywheelMotor2.setVelocity(velocity);
-    }
-    public double getFlywheelMotor1Vel() {
-        return flywheelMotor1.getVelocity();
-    }
-    public double getFlywheelMotor2Vel() {
-        return flywheelMotor2.getVelocity();
+    public double getFlywheelTPS() {
+        return flywheelController.getCurrentTPS();
     }
     public void setAimServoPosition(double pos) {
         aimServo.setPosition(pos);
