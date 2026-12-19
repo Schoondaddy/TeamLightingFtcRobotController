@@ -1,9 +1,5 @@
 package org.firstinspires.ftc.teamcode.drivercontrol;
 
-import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.applyDeadzone;
-import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.multiAbsMax;
-import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.quadraticScale;
-
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -18,8 +14,8 @@ import org.firstinspires.ftc.teamcode.opmodes.teleop.LM2TeleOp;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughForward;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughIdle;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughReverse;
+import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakePassthroughShoot;
 import org.firstinspires.ftc.teamcode.states.intakepassthrough.IntakeReverse;
-import org.firstinspires.ftc.teamcode.states.intakepassthrough.ShootState;
 
 
 public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
@@ -67,8 +63,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         board.retractDepollinator();
         board.deployBlocker();
         board.setAimServoPosition(0.5);
-        board.setFlywheelMotor1Vel(flywheelVelocity);
-        board.setFlywheelMotor2Vel(flywheelVelocity);
+        board.setFlywheelTPS(flywheelVelocity);
         follower = opMode.follower;
         odoResetTimer = new ElapsedTime();
     }
@@ -110,9 +105,8 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
         board.setAimServoPosition(0.456424/(1+Math.exp(-(-0.368842 * dist + 20.98594))));
         flywheelVelocity = 0.265384 * Math.pow(dist, 2) - 16.07135 * dist + 2371.30367;
         flywheelVelocity = Math.round(flywheelVelocity / 20) * 20;
-        telemetry.addData("Target FW velocity:", flywheelVelocity);
-        board.setFlywheelMotor1Vel(flywheelVelocity);
-        board.setFlywheelMotor2Vel(flywheelVelocity);
+        //telemetry.addData("Target FW velocity:", flywheelVelocity);
+        board.setFlywheelTPS(flywheelVelocity);
 
         //shooting lock toggle
         if (shootingLock) {
@@ -121,18 +115,22 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
             defaultDCLogic();
         }
 
-        telemetry.addData("TPS: ", board.getFlywheelMotor1Vel());
+        telemetry.addData("TPS: ", board.getFlywheelTPS());
     }
 
     private void defaultDCLogic() {
         handleDrivetrain();
         handlePassthrough();
-        if (gamepad1.yWasPressed()) {
+        boolean y = gamepad1.yWasPressed();
+        if (y) {
             depollinatorDeployed = !depollinatorDeployed;
             if (depollinatorDeployed) {
-                board.deployDepollinator();
+                telemetry.addData("Depolinater deployed", true);
+                board.wiggleDepollinator();
             } else {
                 board.retractDepollinator();
+                telemetry.addData("Depolinater deployed", false);
+
             }
         }
         if (gamepad1.aWasPressed()) {
@@ -153,12 +151,10 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
             lockedPose = new Pose(currentPose.x(), currentPose.y(), angleToTarget);
         }
         follower.hold(lockedPose);
-        telemetry.addData("CP: ", currentPose);
-        telemetry.addData("LP: ", lockedPose);
 
         if (gamepad1.xWasPressed()) {
             board.retractBlocker();
-            opMode.intakePassthroughStateMachine.transitionState(ShootState.class);
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughShoot.class);
         } else if (gamepad1.xWasReleased()) {
             opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughIdle.class);
 
@@ -176,7 +172,7 @@ public class LM2Control extends DriverControl<LM2Board, LM2TeleOp> {
 
     private void handlePassthrough() {
         if (gamepad1.x) {
-            opMode.intakePassthroughStateMachine.transitionState(ShootState.class);
+            opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughShoot.class);
         } else if (gamepad1.right_bumper) {
             opMode.intakePassthroughStateMachine.transitionState(IntakePassthroughReverse.class);
         } else if (gamepad1.left_bumper) {

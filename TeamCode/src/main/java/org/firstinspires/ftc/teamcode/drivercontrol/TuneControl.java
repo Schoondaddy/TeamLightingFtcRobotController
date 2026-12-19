@@ -7,7 +7,6 @@ import static org.firstinspires.ftc.teamcode.drivercontrol.ControlUtils.quadrati
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -16,7 +15,6 @@ import org.firstinspires.ftc.teamcode.mechanisms.LM2Board;
 import org.firstinspires.ftc.teamcode.opmodes.teleop.TuneTeleOp;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 
 public class TuneControl extends DriverControl<LM2Board, TuneTeleOp>{
     private ElapsedTime matchTimer;
@@ -57,8 +55,7 @@ public class TuneControl extends DriverControl<LM2Board, TuneTeleOp>{
 
     @Override
     public void start () {
-        board.setFlywheelMotor1Vel(flywheelVel);
-        board.setFlywheelMotor2Vel(flywheelVel);
+        board.setFlywheelTPS(flywheelVel);
         board.setAimServoPosition(hoodAngle);
         board.deployBlocker();
         matchTimer = new ElapsedTime();
@@ -68,7 +65,7 @@ public class TuneControl extends DriverControl<LM2Board, TuneTeleOp>{
 
     @Override
     public void loop() {
-        double actualFlywheelVel = ( board.getFlywheelMotor1Vel() + board.getFlywheelMotor2Vel() )/ 2;
+        double actualFlywheelVel = board.getFlywheelTPS();
         double now = matchTimer.seconds();
         // Use Math.abs(flywheelVel - actualFlywheelVel) if you don't want +/- errors to cancel out
         double currentError = Math.abs(flywheelVel - actualFlywheelVel);
@@ -113,7 +110,7 @@ public class TuneControl extends DriverControl<LM2Board, TuneTeleOp>{
         }
         telemetry.addData("Hood Angle", hoodAngle);
         telemetry.addData("Target FW speed", flywheelVel);
-        telemetry.addData("Actual FW speed: ", board.getFlywheelMotor1Vel());
+        telemetry.addData("Actual FW speed: ", board.getFlywheelTPS());
         telemetry.addData("Past 5 second FW Inaccuracy", aveError);
         //telemetry.addData("PID coeffs: ", board.flywheelMotor1.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER).toString());
     }
@@ -154,12 +151,10 @@ public class TuneControl extends DriverControl<LM2Board, TuneTeleOp>{
         double increment = 2;
         if (gamepad1.dpad_up) {
             flywheelVel += increment;
-            board.setFlywheelMotor1Vel(flywheelVel);
-            board.setFlywheelMotor2Vel(flywheelVel);
+            board.setFlywheelTPS(flywheelVel);
         } else if (gamepad1.dpad_down) {
             flywheelVel -= increment;
-            board.setFlywheelMotor1Vel(flywheelVel);
-            board.setFlywheelMotor2Vel(flywheelVel);
+            board.setFlywheelTPS(flywheelVel);
         }
         return flywheelVel;
     }
