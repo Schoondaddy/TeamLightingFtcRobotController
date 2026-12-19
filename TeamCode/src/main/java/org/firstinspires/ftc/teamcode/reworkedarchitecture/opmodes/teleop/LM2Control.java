@@ -15,9 +15,10 @@ import dev.nextftc.robot.triggers.CommandGamepad;
 
 
 public class LM2Control extends OpMode {
-
+    private Trigger notHolding;
     public Follower follower;
     public Drivetrain drivetrain;
+
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
@@ -26,13 +27,21 @@ public class LM2Control extends OpMode {
     @Override
     public void start() {
         CommandGamepad driver = new CommandGamepad(gamepad1);
+        notHolding = new Trigger(() -> !drivetrain.isHolding());
 
         driver.a().toggleOnTrue(
                 drivetrain.holdPose(() -> PoseUtils.facingClosest(follower.pose(), new Pose(58, 86.5), new Pose(58, 53.5)))
-        );    }
+        );
+
+        //intake control and depollinator must be via whenNotHolding
+    }
 
     @Override
     public void loop() {
 
+    }
+
+    private Trigger whenNotHolding(Trigger button) {
+        return button.and(notHolding);
     }
 }
