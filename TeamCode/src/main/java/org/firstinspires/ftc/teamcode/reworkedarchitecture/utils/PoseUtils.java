@@ -1,0 +1,46 @@
+package org.firstinspires.ftc.teamcode.reworkedarchitecture.utils;
+
+import com.pedropathing.math.Pose;
+
+public class PoseUtils {
+    public static Pose facing(Pose current, Pose target) {
+        double heading = Math.atan2(
+                target.y() - current.y(),
+                target.x() - current.x()
+        );
+        return new Pose(current.x(), current.y(), heading);
+    }
+
+    public static Pose facing(Pose current, double targetX, double targetY) {
+        double heading = Math.atan2(
+                targetY - current.y(),
+                targetX - current.x()
+        );
+        return new Pose(current.x(), current.y(), heading);
+    }
+    public static Pose closestPose(Pose current, Pose... targets) {
+        if (targets == null || targets.length == 0) {
+            return current;
+        }
+
+        Pose closest = targets[0];
+        double minDistance = distance(current, closest);
+
+        for (int i = 1; i < targets.length; i++) {
+            double dist = distance(current, targets[i]);
+            if (dist < minDistance) {
+                minDistance = dist;
+                closest = targets[i];
+            }
+        }
+
+        return closest;
+    }
+    public static Pose facingClosest(Pose current, Pose... targets) {
+        return facing(current, closestPose(current, targets));
+    }
+
+    public static double distance(Pose a, Pose b) {
+        return Math.hypot(b.x() - a.x(), b.y() - a.y());
+    }
+}
