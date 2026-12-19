@@ -16,6 +16,8 @@ import dev.nextftc.robot.Mechanism;
 import dev.nextftc.robot.drive.DriveCommands;
 
 public class Drivetrain implements Mechanism {
+    private final Command defaultDriveCommand = fieldCentricDrive();
+
     public final NextMotor frontLeft = new NextMotor("fl_motor");
     public final NextMotor frontRight = new NextMotor("fr_motor");
     public final NextMotor backLeft = new NextMotor("bl_motor");
@@ -31,7 +33,7 @@ public class Drivetrain implements Mechanism {
     @NonNull
     @Override
     public Command getDefaultCommand() {
-        return fieldCentricDrive();
+        return defaultDriveCommand();
     }
 
     public Command fieldCentricDrive() {
@@ -77,5 +79,9 @@ public class Drivetrain implements Mechanism {
                 .setDone(() -> false)
                 .setEnd(endCondition ->follower.idle())
                 .requiring(this);
+    }
+
+    public boolean isHolding() {
+        return getCurrentCommand() != null && getCurrentCommand() != getDefaultCommand();
     }
 }
