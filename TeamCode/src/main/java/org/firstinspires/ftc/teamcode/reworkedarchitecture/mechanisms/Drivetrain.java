@@ -33,7 +33,7 @@ public class Drivetrain implements Mechanism {
     @NonNull
     @Override
     public Command getDefaultCommand() {
-        return defaultDriveCommand();
+        return defaultDriveCommand;
     }
 
     public Command fieldCentricDrive() {
