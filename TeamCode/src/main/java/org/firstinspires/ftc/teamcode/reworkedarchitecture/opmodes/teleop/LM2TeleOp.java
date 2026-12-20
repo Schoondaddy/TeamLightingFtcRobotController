@@ -35,17 +35,17 @@ public class LM2TeleOp extends NextOpMode {
         Command lockCmd = robot.drivetrain.holdPose(() -> PoseUtils.facingClosest(follower.pose(), new Pose(58, 86.5), new Pose(58, 53.5)));
         Command driveCmd = robot.drivetrain.fieldCentricDrive(gamepad1);
 
-        Trigger notLocked = new Trigger(() -> !lockCmd.isScheduled()).onTrue(driveCmd);
+        Trigger notLocked = new Trigger(() -> !lockCmd.isScheduled());
 
         driver.a().toggleOnTrue(lockCmd);
         notLocked.onTrue(driveCmd);
 
         driver.a().onTrue(Command.build());
         //not implemented
-        driver.y().and(notLocked).onTrue(Command.build());
-        driver.rightTrigger().isOver(0.5).and(notLocked).onTrue(Command.build());
-        driver.leftBumper().and(notLocked).onTrue(Command.build());
-        driver.rightBumper().and(notLocked).onTrue(Command.build());
+        driver.y().and(notLocked).onTrue(Command.build()); //depollinator
+        driver.rightTrigger().isOver(0.5).and(notLocked).toggleOnTrue(Command.build());//Intake Passthrough, toggle
+        driver.leftBumper().and(notLocked).whileTrue(Command.build()); //Intake outwards, Passthrough idle,  hold
+        driver.rightBumper().and(notLocked).whileTrue(Command.build()); // Intakke & Passthrough outwards, hold
 
 
     }

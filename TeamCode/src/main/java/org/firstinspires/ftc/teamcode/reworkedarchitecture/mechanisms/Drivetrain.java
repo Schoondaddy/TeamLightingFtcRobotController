@@ -18,10 +18,10 @@ import dev.nextftc.robot.drive.DriveCommands;
 import dev.nextftc.v2.pedro.PedroMechanism;
 
 public class Drivetrain implements Mechanism {
-    public final NextMotor frontLeft = new NextMotor("fl_motor");
-    public final NextMotor frontRight = new NextMotor("fr_motor");
-    public final NextMotor backLeft = new NextMotor("bl_motor");
-    public final NextMotor backRight = new NextMotor("br_motor");
+    private final NextMotor frontLeft = new NextMotor("fl_motor");
+    private final NextMotor frontRight = new NextMotor("fr_motor");
+    private final NextMotor backLeft = new NextMotor("bl_motor");
+    private final NextMotor backRight = new NextMotor("br_motor");
     private final Follower follower;
     public Drivetrain(Follower follower) {
         this.follower = follower;
