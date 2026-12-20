@@ -11,32 +11,24 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 import java.util.function.Supplier;
 
+import dev.nextftc.hardware.RobotController;
 import dev.nextftc.hardware.actuators.NextMotor;
 import dev.nextftc.robot.Mechanism;
 import dev.nextftc.robot.drive.DriveCommands;
+import dev.nextftc.v2.pedro.PedroMechanism;
 
 public class Drivetrain implements Mechanism {
-    private final Command defaultDriveCommand = fieldCentricDrive();
-
     public final NextMotor frontLeft = new NextMotor("fl_motor");
     public final NextMotor frontRight = new NextMotor("fr_motor");
     public final NextMotor backLeft = new NextMotor("bl_motor");
     public final NextMotor backRight = new NextMotor("br_motor");
     private final Follower follower;
-    private final Gamepad gamepad;
-    public Drivetrain(Follower follower, Gamepad gamepad) {
+    public Drivetrain(Follower follower) {
         this.follower = follower;
-        this.gamepad = gamepad;
         frontLeft.setDirection(NextMotor.Direction.REVERSE);
         backLeft.setDirection(NextMotor.Direction.REVERSE);
     }
-    @NonNull
-    @Override
-    public Command getDefaultCommand() {
-        return defaultDriveCommand;
-    }
-
-    public Command fieldCentricDrive() {
+    public Command fieldCentricDrive(Gamepad gamepad) {
         Command rawDrive = DriveCommands.mecanumDriveFieldCentric(
                 frontLeft,
                 frontRight,
@@ -79,9 +71,5 @@ public class Drivetrain implements Mechanism {
                 .setDone(() -> false)
                 .setEnd(endCondition ->follower.idle())
                 .requiring(this);
-    }
-
-    public boolean isHolding() {
-        return getCurrentCommand() != null && getCurrentCommand() != getDefaultCommand();
     }
 }
