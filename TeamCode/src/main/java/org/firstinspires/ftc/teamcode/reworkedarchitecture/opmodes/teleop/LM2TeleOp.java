@@ -40,7 +40,13 @@ public class LM2TeleOp extends NextOpMode {
         driver.a().toggleOnTrue(lockCmd);
         notLocked.onTrue(driveCmd);
 
+        driver.a().onTrue(Command.build());
         //not implemented
         driver.y().and(notLocked).onTrue(Command.build());
+        driver.rightTrigger().isOver(0.5).and(notLocked).onTrue(Command.build());
+        driver.leftBumper().and(notLocked).onTrue(Command.build());
+        driver.rightBumper().and(notLocked).onTrue(Command.build());
+
+
     }
 }
