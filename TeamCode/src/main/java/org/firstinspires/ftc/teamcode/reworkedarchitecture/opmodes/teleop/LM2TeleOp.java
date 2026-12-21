@@ -19,14 +19,12 @@ import dev.nextftc.robot.triggers.Trigger;
 @NextTeleop
 public class LM2TeleOp extends NextOpMode {
     public final Robot robot;
-
-    public Follower follower;
     public Drivetrain drivetrain;
+    private Follower follower;
     public LM2TeleOp (Robot robot) {
         super(robot, BulkReadHook.INSTANCE);
         this.robot = robot;
-        follower = Constants.create(hardwareMap);
-        drivetrain = new Drivetrain(follower );
+        follower = robot.pedro.follower();
     }
     @Override
     public void start() {
@@ -40,13 +38,11 @@ public class LM2TeleOp extends NextOpMode {
         driver.a().toggleOnTrue(lockCmd);
         notLocked.onTrue(driveCmd);
 
-        driver.a().onTrue(Command.build());
+        driver.rightTrigger().isOver(0.5).and(notLocked).onTrue(robot.intake.toggleInward().with(robot.passthrough.toggleInward()));//Intake Passthrough, toggle
+        driver.leftBumper().and(notLocked).whileTrue(robot.intake.outtakeHold().with(robot.passthrough.idleHold())); //Intake outwards, Passthrough idle,  hold
+        driver.rightBumper().and(notLocked).whileTrue(robot.intake.outtakeHold().with(robot.passthrough.outtakeHold())); // Intake & Passthrough outwards, hold
+
         //not implemented
         driver.y().and(notLocked).onTrue(Command.build()); //depollinator
-        driver.rightTrigger().isOver(0.5).and(notLocked).toggleOnTrue(Command.build());//Intake Passthrough, toggle
-        driver.leftBumper().and(notLocked).whileTrue(Command.build()); //Intake outwards, Passthrough idle,  hold
-        driver.rightBumper().and(notLocked).whileTrue(Command.build()); // Intakke & Passthrough outwards, hold
-
-
     }
 }
