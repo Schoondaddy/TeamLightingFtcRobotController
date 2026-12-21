@@ -18,6 +18,7 @@ import dev.nextftc.robot.triggers.Trigger;
 
 @NextTeleop
 public class LM2TeleOp extends NextOpMode {
+    private Pose[] hives = {new Pose(58, 86.5), new Pose(58, 53.5)};
     public final Robot robot;
     public Drivetrain drivetrain;
     private Follower follower;
@@ -31,8 +32,9 @@ public class LM2TeleOp extends NextOpMode {
         CommandGamepad driver = new CommandGamepad(gamepad1);
 
         Command lockCmd = robot.drivetrain
-                .holdPose(() -> PoseUtils.facingClosest(follower.pose(), new Pose(58, 86.5), new Pose(58, 53.5)))
-                .with(robot.depollinator.retractHold());
+                .holdPose(() -> PoseUtils.facingClosest(follower.pose(), hives))
+                .with(robot.depollinator.retractHold())
+                .with(robot.shooter.lock(() -> PoseUtils.closestPoseDistance(follower.pose(), hives)));
         Command driveCmd = robot.drivetrain.fieldCentricDrive(gamepad1);
 
         Trigger notLocked = new Trigger(() -> !lockCmd.isScheduled());

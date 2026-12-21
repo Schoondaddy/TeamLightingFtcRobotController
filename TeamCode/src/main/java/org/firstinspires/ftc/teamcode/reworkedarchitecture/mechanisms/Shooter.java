@@ -14,6 +14,8 @@ import org.firstinspires.ftc.teamcode.reworkedarchitecture.utils.AdvMath;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
 import dev.nextftc.hardware.actuators.NextMotor;
 import dev.nextftc.hardware.actuators.NextServo;
@@ -44,15 +46,14 @@ public class Shooter implements Mechanism {
                 .requiring(this);
     }
 
-    public Command lock(double dist) {
-        double TPS = AdvMath.polyDeg(dist, fwCoefficients);
+    public Command lock(DoubleSupplier dist) {
+        double TPS = AdvMath.polyDeg(dist.getAsDouble(), fwCoefficients);
         AngularVelocity setPoint = RadiansPerSecond.of(TPS * radiansPerTick);
-        double angle = AdvMath.polyDeg(dist, haCoefficients);
+        double angle = AdvMath.polyDeg(dist.getAsDouble(), haCoefficients);
         return Commands.instant(() -> {
             motor1.setVelocitySetpoint(setPoint);
             motor2.setVelocitySetpoint(setPoint);
             servo.setPosition(angle);
-        })
-                .requiring(this);
+        }).requiring(this);
     }
 }

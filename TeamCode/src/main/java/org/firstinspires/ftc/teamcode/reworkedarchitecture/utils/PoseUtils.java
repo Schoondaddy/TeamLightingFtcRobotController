@@ -36,6 +36,22 @@ public class PoseUtils {
 
         return closest;
     }
+    public static double closestPoseDistance(Pose current, Pose... targets) {
+        if (targets == null || targets.length == 0) {
+            return 0.0;
+        }
+
+        double minDistance = current.distance(targets[0]);
+
+        for (int i = 1; i < targets.length; i++) {
+            double dist = current.distance(targets[i]);
+            if (dist < minDistance) {
+                minDistance = dist;
+            }
+        }
+
+        return minDistance;
+    }
     public static Pose facingClosest(Pose current, Pose... targets) {
         return facing(current, closestPose(current, targets));
     }
