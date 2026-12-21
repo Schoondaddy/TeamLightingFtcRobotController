@@ -24,10 +24,10 @@ public class PoseUtils {
         }
 
         Pose closest = targets[0];
-        double minDistance = distance(current, closest);
+        double minDistance = current.distance(closest);
 
         for (int i = 1; i < targets.length; i++) {
-            double dist = distance(current, targets[i]);
+            double dist = current.distance(targets[i]);
             if (dist < minDistance) {
                 minDistance = dist;
                 closest = targets[i];
@@ -38,9 +38,5 @@ public class PoseUtils {
     }
     public static Pose facingClosest(Pose current, Pose... targets) {
         return facing(current, closestPose(current, targets));
-    }
-
-    public static double distance(Pose a, Pose b) {
-        return Math.hypot(b.x() - a.x(), b.y() - a.y());
     }
 }
