@@ -38,10 +38,9 @@ public class LM2TeleOp extends NextOpMode {
         Trigger notLocked = new Trigger(() -> !lockCmd.isScheduled());
 
         Command depollCmd = robot.depollinator.deploy()
-                .with(robot.intake.intakeHold())
-                .with(robot.passthrough.intakeHold());
+                .with(robot.intake.setInward(true))
+                .with(robot.passthrough.setInward(true));
 
-        Trigger notDepolling = new Trigger(() -> !depollCmd.isScheduled());
 
 
 
@@ -50,13 +49,13 @@ public class LM2TeleOp extends NextOpMode {
 
         driver.y().and(notLocked).toggleOnTrue(depollCmd); //Depollinator toggle
 
-        driver.rightTrigger().isOver(0.5).and(notLocked).and(notDepolling)
+        driver.rightTrigger().isOver(0.5).and(notLocked)
                 .onTrue(robot.intake.toggleInward()
                 .with(robot.passthrough.toggleInward()));//Intake Passthrough, toggle
-        driver.leftBumper().and(notLocked).and(notDepolling)
+        driver.leftBumper().and(notLocked)
                 .whileTrue(robot.intake.outtakeHold()
                 .with(robot.passthrough.idleHold())); //Intake outwards, Passthrough idle,  hold
-        driver.rightBumper().and(notLocked).and(notDepolling)
+        driver.rightBumper().and(notLocked)
                 .whileTrue(robot.intake.outtakeHold()
                 .with(robot.passthrough.outtakeHold())); // Intake & Passthrough outwards, hold
     }

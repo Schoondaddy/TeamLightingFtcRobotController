@@ -44,6 +44,9 @@ public class Passthrough implements Mechanism {
     public Command toggleInward() {
         return Commands.instant(() -> inwardToggle = !inwardToggle);
     }
+    public Command setInward(Boolean inward) {
+        return Commands.instant(() -> inwardToggle = inward);
+    }
     public Command intakeHold() {
         return hold(this::intake);
     }
