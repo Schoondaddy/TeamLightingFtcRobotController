@@ -30,19 +30,34 @@ public class LM2TeleOp extends NextOpMode {
     public void start() {
         CommandGamepad driver = new CommandGamepad(gamepad1);
 
-        Command lockCmd = robot.drivetrain.holdPose(() -> PoseUtils.facingClosest(follower.pose(), new Pose(58, 86.5), new Pose(58, 53.5)));
+        Command lockCmd = robot.drivetrain
+                .holdPose(() -> PoseUtils.facingClosest(follower.pose(), new Pose(58, 86.5), new Pose(58, 53.5)))
+                .with(robot.depollinator.retractHold());
         Command driveCmd = robot.drivetrain.fieldCentricDrive(gamepad1);
 
         Trigger notLocked = new Trigger(() -> !lockCmd.isScheduled());
 
-        driver.a().toggleOnTrue(lockCmd);
-        notLocked.onTrue(driveCmd);
+        Command depollCmd = robot.depollinator.deploy()
+                .with(robot.intake.intakeHold())
+                .with(robot.passthrough.intakeHold());
 
-        driver.rightTrigger().isOver(0.5).and(notLocked).onTrue(robot.intake.toggleInward().with(robot.passthrough.toggleInward()));//Intake Passthrough, toggle
-        driver.leftBumper().and(notLocked).whileTrue(robot.intake.outtakeHold().with(robot.passthrough.idleHold())); //Intake outwards, Passthrough idle,  hold
-        driver.rightBumper().and(notLocked).whileTrue(robot.intake.outtakeHold().with(robot.passthrough.outtakeHold())); // Intake & Passthrough outwards, hold
+        Trigger notDepolling = new Trigger(() -> !depollCmd.isScheduled());
 
-        //not implemented
-        driver.y().and(notLocked).onTrue(Command.build()); //depollinator
+
+
+        driver.a().toggleOnTrue(lockCmd); //Lock
+        notLocked.onTrue(driveCmd); //Drive when not locked
+
+        driver.y().and(notLocked).toggleOnTrue(depollCmd); //Depollinator toggle
+
+        driver.rightTrigger().isOver(0.5).and(notLocked).and(notDepolling)
+                .onTrue(robot.intake.toggleInward()
+                .with(robot.passthrough.toggleInward()));//Intake Passthrough, toggle
+        driver.leftBumper().and(notLocked).and(notDepolling)
+                .whileTrue(robot.intake.outtakeHold()
+                .with(robot.passthrough.idleHold())); //Intake outwards, Passthrough idle,  hold
+        driver.rightBumper().and(notLocked).and(notDepolling)
+                .whileTrue(robot.intake.outtakeHold()
+                .with(robot.passthrough.outtakeHold())); // Intake & Passthrough outwards, hold
     }
 }
