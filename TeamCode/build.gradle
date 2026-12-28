@@ -1,15 +1,18 @@
-apply plugin: 'com.android.application'
-
+//TeamCode build.gradle
 buildscript {
     repositories {
         mavenCentral()
         google()
-        maven { url "https://repo.dairy.foundation/releases" }
+        maven {
+            url "https://repo.dairy.foundation/releases"
+        }
     }
     dependencies {
         classpath "dev.frozenmilk:Load:0.3.2"
     }
 }
+
+
 import org.gradle.api.attributes.Attribute
 //
 // build.gradle in TeamCode
@@ -24,15 +27,18 @@ import org.gradle.api.attributes.Attribute
 // Custom definitions may go here
 
 // Include common definitions from above.
+apply plugin: 'com.android.application'
+apply plugin: 'dev.frozenmilk.sinister.sloth.load'
 apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
-apply plugin: 'dev.frozenmilk.sinister.sloth.load'
+
+
 
 android {
     namespace = 'org.firstinspires.ftc.teamcode'
 
-    
-    packagingOptions {
+
+    packaging {
         jniLibs {
             pickFirsts += ['**/*.so']
         }
@@ -40,8 +46,19 @@ android {
     }
 }
 
+repositories {
+    // Dairy releases repository
+    maven {
+        url = "https://repo.dairy.foundation/releases"
+    }
+    
+}
+
 dependencies {
     implementation project(':FtcRobotController')
+    implementation("dev.frozenmilk.sinister:Sloth:0.3.2")
+    implementation 'dev.nextftc.v2:pedro:0.4.0'
+    implementation 'com.pedropathing.ivy:pedro:1.1.1'
 }
 import org.gradle.api.attributes.Attribute
 
