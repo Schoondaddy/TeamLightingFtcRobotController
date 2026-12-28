@@ -18,13 +18,14 @@ import dev.nextftc.v2.pedro.PedroMechanism;
 
 public class Robot implements NextRobot {
     public final PedroMechanism pedro = new PedroMechanism(Constants::create);
-    public final Drivetrain drivetrain = new Drivetrain(pedro.follower());
+    public final Drivetrain drivetrain = new Drivetrain(pedro);
     public final Intake intake = new Intake();
     public final Passthrough passthrough = new Passthrough();
     public final Depollinator depollinator = new Depollinator();
     public final Shooter shooter = new Shooter();
     public final IndicatorLight indicatorLight = new IndicatorLight();
     public Robot () {
+
 
     }
 
