@@ -23,8 +23,8 @@ public class Drivetrain implements Mechanism {
     private final NextMotor backLeft = new NextMotor("bl_motor");
     private final NextMotor backRight = new NextMotor("br_motor");
     private final Follower follower;
-    public Drivetrain(Follower follower) {
-        this.follower = follower;
+    public Drivetrain(PedroMechanism pedro) {
+        this.follower = pedro.follower();
         frontLeft.setDirection(NextMotor.Direction.REVERSE);
         backLeft.setDirection(NextMotor.Direction.REVERSE);
     }
