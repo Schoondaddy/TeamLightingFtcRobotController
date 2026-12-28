@@ -12,6 +12,8 @@ public class PIDFController {
     private final double NOMINAL_VOLTAGE = 12.0;
     private final ElapsedTime elapsedTime;
 
+    private final double EMA_ALPHA = 0.5;
+
     private double kP;
     private double kI;
     private double kD;
@@ -88,7 +90,7 @@ public class PIDFController {
 
         previousPositions = currentPositions;
         previousTime = currentTime;
-        previousTPS = currentTPS;
+        previousTPS = currentTPS * EMA_ALPHA + previousTPS * (1 - EMA_ALPHA);
         previousError = error;
     }
 

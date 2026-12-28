@@ -13,4 +13,9 @@ public class ShotData {
     public String toCsvRow() {
         return hoodAngle + "," + flywheelSpeed + "," + dist;
     }
+
+    @Override
+    public String toString() {
+        return "ShotData{Dist = " + dist + ", HA = " + hoodAngle + ", TPS = " + flywheelSpeed;
+    }
 }
