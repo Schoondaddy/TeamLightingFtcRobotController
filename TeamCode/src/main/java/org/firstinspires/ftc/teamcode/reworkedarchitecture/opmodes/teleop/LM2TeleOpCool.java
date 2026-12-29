@@ -2,10 +2,9 @@ package org.firstinspires.ftc.teamcode.reworkedarchitecture.opmodes.teleop;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.reworkedarchitecture.Robot;
 import org.firstinspires.ftc.teamcode.reworkedarchitecture.mechanisms.Drivetrain;
 import org.firstinspires.ftc.teamcode.reworkedarchitecture.utils.PoseUtils;
@@ -17,18 +16,28 @@ import dev.nextftc.robot.triggers.CommandGamepad;
 import dev.nextftc.robot.triggers.Trigger;
 
 @NextTeleop
-public class LM2TeleOp extends NextOpMode {
+public class LM2TeleOpCool extends NextOpMode {
+
     private Pose[] hives = {new Pose(58, 86.5), new Pose(58, 53.5)};
     public final Robot robot;
-    public Drivetrain drivetrain;
     private Follower follower;
-    public LM2TeleOp (Robot robot) {
+    public LM2TeleOpCool(Robot robot) {
         super(robot, BulkReadHook.INSTANCE);
         this.robot = robot;
         follower = robot.pedro.follower();
     }
     @Override
     public void start() {
+        telemetry.addData("Drivetrain", robot.drivetrain);
+        telemetry.addData("Gamepad", gamepad1);
+        telemetry.addData("Pedro", robot.pedro);
+        telemetry.addData("Follower", robot.pedro.follower());
+        telemetry.addData("drive pedro", robot.pedro);
+        Command fakeCommand = Commands.instant(() -> telemetry.addData("a", 1));
+        fakeCommand.schedule();
+        robot.drivetrain.fieldCentricDrive(gamepad1).schedule();
+
+
         CommandGamepad driver = new CommandGamepad(gamepad1);
 
         Command lockCmd = robot.drivetrain
@@ -60,5 +69,7 @@ public class LM2TeleOp extends NextOpMode {
         driver.rightBumper().and(notLocked)
                 .whileTrue(robot.intake.outtakeHold()
                 .with(robot.passthrough.outtakeHold())); // Intake & Passthrough outwards, hold
+
+
     }
 }

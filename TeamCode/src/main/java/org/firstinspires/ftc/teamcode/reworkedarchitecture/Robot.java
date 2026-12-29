@@ -17,21 +17,21 @@ import dev.nextftc.robot.NextRobot;
 import dev.nextftc.v2.pedro.PedroMechanism;
 
 public class Robot implements NextRobot {
-    public final PedroMechanism pedro = new PedroMechanism(Constants::create);
-    public final Drivetrain drivetrain = new Drivetrain(pedro);
+    public final PedroMechanism pedro;
+    public final Drivetrain drivetrain = new Drivetrain();
     public final Intake intake = new Intake();
     public final Passthrough passthrough = new Passthrough();
     public final Depollinator depollinator = new Depollinator();
     public final Shooter shooter = new Shooter();
     public final IndicatorLight indicatorLight = new IndicatorLight();
     public Robot () {
-
-
+        pedro = new PedroMechanism(Constants::create);
+        drivetrain.configureFollower(pedro);
     }
 
     @NonNull
     @Override
     public Set<Mechanism> getMechanisms() {
-        return Set.of(pedro, drivetrain, intake, passthrough, depollinator, shooter, indicatorLight);
+        return new java.util.HashSet<>(java.util.Arrays.asList(pedro, drivetrain, intake, passthrough, depollinator, shooter, indicatorLight));
     }
 }

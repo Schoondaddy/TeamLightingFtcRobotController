@@ -17,7 +17,9 @@ public class Intake implements Mechanism {
     private final double radiansPerTick = (2.0 * Math.PI) / 28.0;
     private final NextMotor motor = new NextMotor("intake_motor", Radians.of(radiansPerTick));
     private boolean inwardToggle = false;
-    public Intake() {}
+    public Intake() {
+
+    }
     @NonNull
     @Override
     public Command getDefaultCommand() {

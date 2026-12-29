@@ -26,7 +26,7 @@ import org.gradle.api.attributes.Attribute
 
 // Custom definitions may go here
 
-// Include common definitions from above.
+// Include common definitions from above
 apply plugin: 'com.android.application'
 apply plugin: 'dev.frozenmilk.sinister.sloth.load'
 apply from: '../build.common.gradle'

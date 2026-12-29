@@ -22,11 +22,15 @@ public class Drivetrain implements Mechanism {
     private final NextMotor frontRight = new NextMotor("fr_motor");
     private final NextMotor backLeft = new NextMotor("bl_motor");
     private final NextMotor backRight = new NextMotor("br_motor");
-    private final Follower follower;
-    public Drivetrain(PedroMechanism pedro) {
-        this.follower = pedro.follower();
+    private Follower follower;
+    public PedroMechanism pedro;
+    public Drivetrain() {
         frontLeft.setDirection(NextMotor.Direction.REVERSE);
         backLeft.setDirection(NextMotor.Direction.REVERSE);
+
+    }
+    public void configureFollower(PedroMechanism pedro) {
+        this.pedro = pedro;
     }
     public Command fieldCentricDrive(Gamepad gamepad) {
         Command rawDrive = DriveCommands.mecanumDriveFieldCentric(
@@ -35,10 +39,10 @@ public class Drivetrain implements Mechanism {
                 backLeft,
                 backRight,
                 gamepad,
-                () -> follower.pose().heading()
+                () -> pedro.follower().pose().heading()
         );
 
-        return Commands.instant(follower::idle)
+        return Commands.instant(pedro.follower()::idle)
                 .then(rawDrive)
                 .requiring(this);
     }
@@ -49,7 +53,7 @@ public class Drivetrain implements Mechanism {
      * @return The hold command.
      */
     public Command holdPose() {
-        return holdPose(follower::pose);
+        return holdPose(pedro.follower()::pose);
     }
 
     /**
@@ -68,9 +72,9 @@ public class Drivetrain implements Mechanism {
      */
     public Command holdPose(Supplier<Pose> poseSupplier) {
         return Command.build()
-                .setStart(() -> follower.hold(poseSupplier.get()))
+                .setStart(() -> pedro.follower().hold(poseSupplier.get()))
                 .setDone(() -> false)
-                .setEnd(endCondition ->follower.idle())
+                .setEnd(endCondition -> pedro.follower().idle())
                 .requiring(this);
     }
 }
