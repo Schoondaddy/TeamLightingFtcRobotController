@@ -19,7 +19,7 @@ public class Passthrough implements Mechanism {
     private final NextMotor motor = new NextMotor("passthrough_motor", Radians.of(radiansPerTick));
     private boolean inwardToggle = false;
     private double targetPower = 0.0;
-    private final SlewRateLimiter limiter = new SlewRateLimiter(1.0);
+    private final SlewRateLimiter limiter = new SlewRateLimiter(8.0);
     public Passthrough() {
         motor.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
     }

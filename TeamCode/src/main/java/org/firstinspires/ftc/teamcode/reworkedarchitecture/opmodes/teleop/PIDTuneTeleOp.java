@@ -21,17 +21,17 @@ public class PIDTuneTeleOp extends NextOpMode {
     public void start() {
         CommandGamepad gp = new CommandGamepad(gamepad1);
 
-        gp.x().onTrue(robot.passthrough.intakeHold());
-        gp.y().onTrue(robot.passthrough.outtakeHold());
-        gp.a().onTrue(robot.intake.intakeHold());
-        gp.b().onTrue(robot.intake.outtakeHold());
+        gp.x().whileTrue(robot.passthrough.intakeHold());
+        gp.y().whileTrue(robot.passthrough.outtakeHold());
+        gp.a().whileTrue(robot.intake.intakeHold());
+        gp.b().whileTrue(robot.intake.outtakeHold());
 
         gp.rightTrigger().isOver(.5)
-                .onTrue(robot.passthrough.intakeHold().with(robot.intake.intakeHold()));
+                .whileTrue(robot.passthrough.intakeHold().with(robot.intake.intakeHold()));
         gp.leftTrigger().isOver(.5)
-                .onTrue(robot.passthrough.outtakeHold().with(robot.intake.outtakeHold()));
+                .whileTrue(robot.passthrough.outtakeHold().with(robot.intake.outtakeHold()));
 
-        gp.rightBumper().onTrue(robot.shooter.shootAtSpeed(2200.0));
+        gp.rightBumper().whileTrue(robot.shooter.shootAtSpeed(2200.0));
 
     }
 
