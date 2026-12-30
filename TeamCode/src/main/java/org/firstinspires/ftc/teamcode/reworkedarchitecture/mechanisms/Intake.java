@@ -19,10 +19,10 @@ public class Intake implements Mechanism {
     private final NextMotor motor = new NextMotor("intake_motor", Radians.of(radiansPerTick));
     private boolean inwardToggle = false;
     private double targetPower = 0.0;
-    private final SlewRateLimiter limiter = new SlewRateLimiter(2.0);
+    private final SlewRateLimiter limiter = new SlewRateLimiter(8.0);
     public Intake() {
         motor.setDirection(NextMotor.Direction.REVERSE);
-
+        motor.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
     }
     @Override
     public void periodic() {

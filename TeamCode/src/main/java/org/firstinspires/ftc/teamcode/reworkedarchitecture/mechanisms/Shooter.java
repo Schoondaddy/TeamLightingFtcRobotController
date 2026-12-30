@@ -28,9 +28,11 @@ public class Shooter implements Mechanism {
     private final double radiansPerTick = (2.0 * Math.PI) / 28.0;
     public final NextMotor leadMotor = new NextMotor("flywheel_motor_1",Radians.of(radiansPerTick));
     public final NextMotor followerMotor = new NextMotor("flywheel_motor_2",Radians.of(radiansPerTick));
-    private final NextServo servo = new NextServo("aim_servo");
+    private final NextServo aimServo = new NextServo("aim_servo");
+    private final NextServo blockerServo = new NextServo("blocker_servo");
     public Shooter() {
-        servo.setPwmRange(500,1300);
+        aimServo.setPwmRange(500,1300);
+        blockerServo.setPwmRange(1600, 2100);
         followerMotor.setDirection(NextMotor.Direction.REVERSE);
         followerMotor.follow(leadMotor);
         leadMotor.getVelocityConstants()
@@ -48,6 +50,7 @@ public class Shooter implements Mechanism {
         return Command.build()
                 .setExecute(() -> {
                     leadMotor.setThrottle(0.0);
+                    blockerServo.setPosition(1.0);
                 })
                 .setDone(() -> false)
                 .requiring(this);
@@ -59,11 +62,13 @@ public class Shooter implements Mechanism {
         double angle = AdvMath.polyDeg(dist.getAsDouble(), haCoefficients);
         return Commands.instant(() -> {
             leadMotor.setVelocitySetpoint(setPoint);
-            servo.setPosition(angle);
+            aimServo.setPosition(angle);
+            blockerServo.setPosition(0.0);
         }).requiring(this);
     }
 
     public Command shootSpeed(double speed) {
-        return Commands.instant(() -> leadMotor.setVelocitySetpoint(RadiansPerSecond.of(speed)));
+        return Commands.instant(() -> leadMotor.setVelocitySetpoint(RadiansPerSecond.of(speed)))
+                .requiring(this);
     }
 }
