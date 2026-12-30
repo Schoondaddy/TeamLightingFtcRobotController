@@ -8,25 +8,27 @@ import androidx.annotation.NonNull;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.commands.Commands;
 
+import dev.nextftc.control.filters.SlewRateLimiter;
 import dev.nextftc.hardware.actuators.NextMotor;
 import dev.nextftc.robot.Mechanism;
 import dev.nextftc.units.measuretypes.Angle;
 
 public class Passthrough implements Mechanism {
-    private final double TPS = 1400.0;
+    private final double throttle = 0.7;
     private final double radiansPerTick = (2.0 * Math.PI) / 28.0;
-    private final NextMotor motor = new NextMotor("intake_motor", Radians.of(radiansPerTick));
+    private final NextMotor motor = new NextMotor("passthrough_motor", Radians.of(radiansPerTick));
     private boolean inwardToggle = false;
+    private double targetPower = 0.0;
+    private final SlewRateLimiter limiter = new SlewRateLimiter(8.0);
     public Passthrough() {
-        motor.getVelocityConstants()
-                .withP(0.01)
-                .withI(0.0)
-                .withD(0.0)
-                .withS(0.0)
-                .withA(0.0)
-                .withV(0.01);
-
+        motor.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
     }
+    @Override
+    public void periodic() {
+        double fuckassPower = limiter.calculate(targetPower);
+        motor.setThrottle(fuckassPower);
+    }
+
     @NonNull
     @Override
     public Command getDefaultCommand() {
@@ -47,6 +49,7 @@ public class Passthrough implements Mechanism {
     public Command setInward(Boolean inward) {
         return Commands.instant(() -> inwardToggle = inward);
     }
+
     public Command intakeHold() {
         return hold(this::intake);
     }
@@ -61,7 +64,7 @@ public class Passthrough implements Mechanism {
                 .requiring(this);
     }
 
-    private void intake() { motor.setVelocitySetpoint(RadiansPerSecond.of(TPS * radiansPerTick));}
-    private void outtake() {motor.setVelocitySetpoint(RadiansPerSecond.of(-1 * TPS * radiansPerTick));}
-    private void idle() {motor.setThrottle(0.0);}
+    private void intake() { targetPower = throttle;}
+    private void outtake() { targetPower = -throttle;}
+    private void idle() {targetPower = 0.0;}
 }

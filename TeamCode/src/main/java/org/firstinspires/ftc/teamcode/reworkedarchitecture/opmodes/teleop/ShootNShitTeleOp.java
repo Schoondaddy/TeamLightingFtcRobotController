@@ -19,7 +19,7 @@ public class ShootNShitTeleOp extends NextOpMode {
     @Override
     public void start() {
         CommandGamepad driver = new CommandGamepad(gamepad1);
-        driver.a().onTrue(robot.shooter.shootSpeed(2200.0));
+        driver.a().onTrue(robot.shooter.shootAtSpeed(2200.0));
         driver.b().onTrue(robot.passthrough.toggleInward().with(robot.intake.toggleInward()));
 
     }

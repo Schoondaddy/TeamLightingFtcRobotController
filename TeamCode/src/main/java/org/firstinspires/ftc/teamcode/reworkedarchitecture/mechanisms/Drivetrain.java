@@ -23,14 +23,13 @@ public class Drivetrain implements Mechanism {
     private final NextMotor backLeft = new NextMotor("bl_motor");
     private final NextMotor backRight = new NextMotor("br_motor");
     private Follower follower;
-    public PedroMechanism pedro;
     public Drivetrain() {
         frontLeft.setDirection(NextMotor.Direction.REVERSE);
         backLeft.setDirection(NextMotor.Direction.REVERSE);
 
     }
-    public void configureFollower(PedroMechanism pedro) {
-        this.pedro = pedro;
+    public void configureFollower(Follower follower) {
+        this.follower = follower;
     }
     public Command fieldCentricDrive(Gamepad gamepad) {
         Command rawDrive = DriveCommands.mecanumDriveFieldCentric(
@@ -39,10 +38,10 @@ public class Drivetrain implements Mechanism {
                 backLeft,
                 backRight,
                 gamepad,
-                () -> pedro.follower().pose().heading()
+                () -> follower.pose().heading()
         );
 
-        return Commands.instant(pedro.follower()::idle)
+        return Commands.instant(follower::stop)
                 .then(rawDrive)
                 .requiring(this);
     }
@@ -53,7 +52,7 @@ public class Drivetrain implements Mechanism {
      * @return The hold command.
      */
     public Command holdPose() {
-        return holdPose(pedro.follower()::pose);
+        return holdPose(follower::pose);
     }
 
     /**
@@ -72,9 +71,9 @@ public class Drivetrain implements Mechanism {
      */
     public Command holdPose(Supplier<Pose> poseSupplier) {
         return Command.build()
-                .setStart(() -> pedro.follower().hold(poseSupplier.get()))
+                .setStart(() -> follower.hold(poseSupplier.get()))
                 .setDone(() -> false)
-                .setEnd(endCondition -> pedro.follower().idle())
+                .setEnd(endCondition -> follower.idle())
                 .requiring(this);
     }
 }
