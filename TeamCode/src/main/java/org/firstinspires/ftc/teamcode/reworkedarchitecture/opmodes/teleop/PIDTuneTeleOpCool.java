@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.reworkedarchitecture.opmodes.teleop;
 
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
 import org.firstinspires.ftc.teamcode.reworkedarchitecture.Robot;
 
 import dev.nextftc.robot.opmode.BulkReadHook;
@@ -10,10 +8,10 @@ import dev.nextftc.robot.opmode.NextTeleop;
 import dev.nextftc.robot.triggers.CommandGamepad;
 
 @NextTeleop
-public class PIDTuneTeleOp extends NextOpMode {
+public class PIDTuneTeleOpCool extends NextOpMode {
     private final Robot robot;
 
-    public PIDTuneTeleOp(Robot robot) {
+    public PIDTuneTeleOpCool(Robot robot) {
         super(robot, BulkReadHook.INSTANCE);
         this.robot = robot;
     }
