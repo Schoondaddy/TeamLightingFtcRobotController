@@ -74,10 +74,10 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
         matchTimer = new ElapsedTime();
         errorWindow.clear();
         errorSum = 0.0;
-        p = 0.000200;
-        i = 0.0;
+        p = 0.000500;
+        i = 0.000005;
         d = 0.0;
-        f = 0.000387;
+        f = 0.000401;
     }
 
     @Override public void loop() {
@@ -111,16 +111,16 @@ public class PIDTuneControl extends DriverControl<LM2Board, PIDTuneTeleOp>{
             p-= .000005;
         }
         if (gamepad1.dpad_right) {
-            i += .0001;
+            i += .000001;
         }
         if (gamepad1.dpad_left) {
-            i -= .0001;
+            i -= .000001;
         }
         if (gamepad1.y) {
-            d += .0000005;
+            d += .0000001;
         }
         if (gamepad1.a) {
-            d -= .0000005;
+            d -= .0000001;
         }
         if (gamepad1.b) {
             f += .0000005;

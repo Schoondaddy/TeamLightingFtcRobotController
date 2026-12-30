@@ -116,7 +116,7 @@ public class LM2Board implements ProgrammingBoard {
         DcMotor[] FWMotors = {hwMap.get(DcMotor.class, "flywheel_motor_1"), hwMap.get(DcMotor.class, "flywheel_motor_2")};
         FWMotors[0].setDirection(DcMotorSimple.Direction.FORWARD);
         FWMotors[1].setDirection(DcMotorSimple.Direction.REVERSE);
-        flywheelController = new PIDFController(FWMotors, voltageSensor, new PIDFCoefficients(0.000200, 0.0, 0.0, 0.000387));
+        flywheelController = new PIDFController(FWMotors, voltageSensor, new PIDFCoefficients(0.000401, 0.000005, 0.0, 0.000401));
 
 
         odoPod = hwMap.get(GoBildaPinpointDriver.class, "odo_pod");
