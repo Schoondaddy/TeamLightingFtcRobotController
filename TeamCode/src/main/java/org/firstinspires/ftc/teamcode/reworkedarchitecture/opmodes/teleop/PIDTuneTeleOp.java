@@ -6,9 +6,10 @@ import org.firstinspires.ftc.teamcode.reworkedarchitecture.Robot;
 
 import dev.nextftc.robot.opmode.BulkReadHook;
 import dev.nextftc.robot.opmode.NextOpMode;
+import dev.nextftc.robot.opmode.NextTeleop;
 import dev.nextftc.robot.triggers.CommandGamepad;
 
-@TeleOp
+@NextTeleop
 public class PIDTuneTeleOp extends NextOpMode {
     private final Robot robot;
 
@@ -29,6 +30,9 @@ public class PIDTuneTeleOp extends NextOpMode {
                 .onTrue(robot.passthrough.intakeHold().with(robot.intake.intakeHold()));
         gp.leftTrigger().isOver(.5)
                 .onTrue(robot.passthrough.outtakeHold().with(robot.intake.outtakeHold()));
+
+        gp.rightBumper().onTrue(robot.shooter.shootAtSpeed(2200.0));
+
     }
 
 }

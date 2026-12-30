@@ -67,8 +67,12 @@ public class Shooter implements Mechanism {
         }).requiring(this);
     }
 
-    public Command shootSpeed(double speed) {
-        return Commands.instant(() -> leadMotor.setVelocitySetpoint(RadiansPerSecond.of(speed)))
-                .requiring(this);
+    public Command shootAtSpeed(double speed) {
+        return Command.build()
+                .setStart(() -> {
+                    blockerServo.setPosition(0.0);
+                    leadMotor.setVelocitySetpoint(RadiansPerSecond.of(speed));
+                })
+                .setDone(() -> false);
     }
 }
