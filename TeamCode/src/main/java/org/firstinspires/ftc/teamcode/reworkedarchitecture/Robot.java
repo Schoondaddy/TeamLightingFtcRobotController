@@ -26,7 +26,6 @@ public class Robot implements NextRobot {
     public final IndicatorLight indicatorLight = new IndicatorLight();
     public Robot () {
         pedro = new PedroMechanism(Constants::create);
-        drivetrain.configureFollower(pedro);
     }
 
     @NonNull

@@ -6,7 +6,6 @@ import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.teamcode.reworkedarchitecture.Robot;
-import org.firstinspires.ftc.teamcode.reworkedarchitecture.mechanisms.Drivetrain;
 import org.firstinspires.ftc.teamcode.reworkedarchitecture.utils.PoseUtils;
 
 import dev.nextftc.robot.opmode.BulkReadHook;
@@ -17,22 +16,20 @@ import dev.nextftc.robot.triggers.Trigger;
 
 @NextTeleop
 public class LM2TeleOpCool extends NextOpMode {
-
     private Pose[] hives = {new Pose(58, 86.5), new Pose(58, 53.5)};
     public final Robot robot;
     private Follower follower;
     public LM2TeleOpCool(Robot robot) {
         super(robot, BulkReadHook.INSTANCE);
         this.robot = robot;
-        follower = robot.pedro.follower();
     }
+
     @Override
     public void start() {
-        telemetry.addData("Drivetrain", robot.drivetrain);
-        telemetry.addData("Gamepad", gamepad1);
-        telemetry.addData("Pedro", robot.pedro);
-        telemetry.addData("Follower", robot.pedro.follower());
-        telemetry.addData("drive pedro", robot.pedro);
+        follower = robot.pedro.follower();
+
+        robot.drivetrain.configureFollower(robot.pedro.follower());
+
         Command fakeCommand = Commands.instant(() -> telemetry.addData("a", 1));
         fakeCommand.schedule();
         robot.drivetrain.fieldCentricDrive(gamepad1).schedule();
@@ -43,7 +40,8 @@ public class LM2TeleOpCool extends NextOpMode {
         Command lockCmd = robot.drivetrain
                 .holdPose(() -> PoseUtils.facingClosest(follower.pose(), hives))
                 .with(robot.depollinator.retractHold())
-                .with(robot.shooter.lock(() -> PoseUtils.closestPoseDistance(follower.pose(), hives)));
+                .with(robot.shooter.lock(() -> PoseUtils.closestPoseDistance(follower.pose(), hives)))
+                .with(Commands.instant(() -> telemetry.addData("drivin now", false)));
         Command driveCmd = robot.drivetrain.fieldCentricDrive(gamepad1);
 
         Trigger notLocked = new Trigger(() -> !lockCmd.isScheduled());
@@ -52,13 +50,18 @@ public class LM2TeleOpCool extends NextOpMode {
                 .with(robot.intake.setInward(true))
                 .with(robot.passthrough.setInward(true));
 
+        Command lockTelemetry = Command.build().setExecute(() -> telemetry.addData("Locked", !lockCmd.isScheduled()));
+        lockTelemetry.schedule();
 
-
-
+        //drivetrain & lock
         driver.a().toggleOnTrue(lockCmd); //Lock
         notLocked.onTrue(driveCmd); //Drive when not locked
 
+
         driver.y().and(notLocked).toggleOnTrue(depollCmd); //Depollinator toggle
+
+        //intake commands
+
 
         driver.rightTrigger().isOver(0.5).and(notLocked)
                 .onTrue(robot.intake.toggleInward()

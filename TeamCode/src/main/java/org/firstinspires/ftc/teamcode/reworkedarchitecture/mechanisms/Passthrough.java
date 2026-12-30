@@ -11,20 +11,24 @@ import com.pedropathing.ivy.commands.Commands;
 import dev.nextftc.hardware.actuators.NextMotor;
 import dev.nextftc.robot.Mechanism;
 import dev.nextftc.units.measuretypes.Angle;
+import dev.nextftc.units.measuretypes.AngularVelocity;
 
 public class Passthrough implements Mechanism {
     private final double TPS = 1400.0;
     private final double radiansPerTick = (2.0 * Math.PI) / 28.0;
-    private final NextMotor motor = new NextMotor("intake_motor", Radians.of(radiansPerTick));
+    private final NextMotor motor = new NextMotor("passthrough_motor", Radians.of(radiansPerTick));
+    private final AngularVelocity zero = RadiansPerSecond.of(0.0); //to not calculate it every time
     private boolean inwardToggle = false;
     public Passthrough() {
+        motor.setDirection(NextMotor.Direction.REVERSE);
+
         motor.getVelocityConstants()
-                .withP(0.01)
+                .withP(0.002)
                 .withI(0.0)
                 .withD(0.0)
-                .withS(0.0)
+                .withS(0.08)
                 .withA(0.0)
-                .withV(0.01);
+                .withV(0.0015);
 
     }
     @NonNull
@@ -63,5 +67,5 @@ public class Passthrough implements Mechanism {
 
     private void intake() { motor.setVelocitySetpoint(RadiansPerSecond.of(TPS * radiansPerTick));}
     private void outtake() {motor.setVelocitySetpoint(RadiansPerSecond.of(-1 * TPS * radiansPerTick));}
-    private void idle() {motor.setThrottle(0.0);}
+    private void idle() {motor.setVelocitySetpoint(zero);}
 }

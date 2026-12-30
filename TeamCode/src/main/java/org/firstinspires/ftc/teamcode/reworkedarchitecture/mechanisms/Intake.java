@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.commands.Commands;
 
+import dev.nextftc.control.filters.SlewRateLimiter;
 import dev.nextftc.hardware.actuators.NextMotor;
 import dev.nextftc.robot.Mechanism;
 import dev.nextftc.units.measuretypes.Angle;
@@ -17,9 +18,18 @@ public class Intake implements Mechanism {
     private final double radiansPerTick = (2.0 * Math.PI) / 28.0;
     private final NextMotor motor = new NextMotor("intake_motor", Radians.of(radiansPerTick));
     private boolean inwardToggle = false;
+    private double targetPower = 0.0;
+    private final SlewRateLimiter limiter = new SlewRateLimiter(2.0);
     public Intake() {
+        motor.setDirection(NextMotor.Direction.REVERSE);
 
     }
+    @Override
+    public void periodic() {
+        double fuckassPower = limiter.calculate(targetPower);
+        motor.setThrottle(fuckassPower);
+    }
+
     @NonNull
     @Override
     public Command getDefaultCommand() {
@@ -55,7 +65,7 @@ public class Intake implements Mechanism {
                 .requiring(this);
     }
 
-    private void intake() { motor.setThrottle(throttle);}
-    private void outtake() {motor.setThrottle(-throttle);}
-    private void idle() {motor.setThrottle(0.0);}
+    private void intake() { targetPower = throttle;}
+    private void outtake() { targetPower = -throttle;}
+    private void idle() {targetPower = 0.0;}
 }
