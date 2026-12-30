@@ -2,6 +2,10 @@ package org.firstinspires.ftc.teamcode.reworkedarchitecture.mechanisms;
 
 
 
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.race;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 import static dev.nextftc.units.Units.Radians;
 import static dev.nextftc.units.Units.RadiansPerSecond;
 
@@ -74,5 +78,40 @@ public class Shooter implements Mechanism {
                     leadMotor.setVelocitySetpoint(RadiansPerSecond.of(speed));
                 })
                 .setDone(() -> false);
+    }
+
+    public Command shootAtSpeedAngle(double speed, double angle) {
+        return Command.build()
+                .setStart(() -> {
+                    blockerServo.setPosition(0.0);
+                    leadMotor.setVelocitySetpoint(RadiansPerSecond.of(speed));
+                    aimServo.setPosition(angle);
+                })
+                .setDone(() -> false);
+    }
+    public Command advShoot(double speed, double angle, double duration) {
+        Command setShot = infinite(() -> {
+            blockerServo.setPosition(0.0);
+            leadMotor.setVelocitySetpoint(RadiansPerSecond.of(speed));
+            aimServo.setPosition(angle);
+        });
+
+        return deadline(
+                waitMs(duration),
+                setShot
+        ).requiring(this);
+    }
+
+    public Command waitShoot(double speed, double angle, double wait, double duration) {
+        Command initShot = instant(() -> {
+            leadMotor.setVelocitySetpoint(RadiansPerSecond.of(speed));
+            aimServo.setPosition(angle);
+        });
+        return sequential(
+               initShot,
+                waitMs(wait),
+                instant(() -> blockerServo.setPosition(0.0)),
+                waitMs(duration)
+        );
     }
 }
